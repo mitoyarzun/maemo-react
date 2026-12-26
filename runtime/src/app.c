@@ -1,4 +1,5 @@
-/* maemo:app -- quit(code), args, version, platform. */
+/* maemo:app -- quit(code), openUrl(url), args, version, platform. */
+#include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
 #include "mr.h"
@@ -76,7 +77,41 @@ static JSValue js_quit(JSContext *ctx, JSValueConst this_val, int argc, JSValueC
     return JS_UNDEFINED;
 }
 
+/* openUrl(url): show a web page in the browser of the device. Returns true
+   when the command started. No shell: the URL is one argument, and it must
+   start with http:// or https://, so it cannot be an option. */
+static JSValue js_open_url(JSContext *ctx, JSValueConst this_val, int argc, JSValueConst *argv)
+{
+    const char *url = argc > 0 && JS_IsString(argv[0]) ? JS_ToCString(ctx, argv[0]) : NULL;
+    gboolean started;
+    if (!url || (strncmp(url, "http://", 7) && strncmp(url, "https://", 8))) {
+        JS_FreeCString(ctx, url);
+        return JS_ThrowTypeError(ctx, "openUrl: the argument must be an http or https URL");
+    }
+    {
+        GError *err = NULL;
+#ifdef MR_HILDON
+        gchar *text = g_strconcat("string:", url, NULL);
+        gchar *cmd[] = { "dbus-send", "--type=method_call", "--dest=com.nokia.osso_browser",
+                         "/com/nokia/osso_browser/request", "com.nokia.osso_browser.open_new_window",
+                         text, NULL };
+#else
+        gchar *text = g_strdup(url);
+        gchar *cmd[] = { "xdg-open", text, NULL };
+#endif
+        started = g_spawn_async(NULL, cmd, NULL, G_SPAWN_SEARCH_PATH, NULL, NULL, NULL, &err);
+        if (!started) {
+            fprintf(stderr, "openUrl: %s\n", err->message);
+            g_error_free(err);
+        }
+        g_free(text);
+    }
+    JS_FreeCString(ctx, url);
+    return JS_NewBool(ctx, started);
+}
+
 static const JSCFunctionListEntry app_funcs[] = {
+    JS_CFUNC_DEF("openUrl", 1, js_open_url),
     JS_CFUNC_DEF("quit", 1, js_quit),
     JS_PROP_STRING_DEF("version", MR_VERSION, 0),
     JS_PROP_STRING_DEF("platform", MR_PLATFORM, 0),

@@ -3,6 +3,11 @@
 declare module 'maemo:app' {
   /** Stop the application with an exit code. */
   export function quit(code?: number): void;
+  /**
+   * Show an http or https page in the browser of the device. Returns true when
+   * the command started; it does not wait for the page.
+   */
+  export function openUrl(url: string): boolean;
   /** The path of the application module, then its arguments. */
   export const args: string[];
   /** The maemo-react version, for example "0.1.0". */
