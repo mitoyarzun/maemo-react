@@ -405,6 +405,67 @@ static JSValue h_tree_view_renderer(JSContext *ctx, GObject *o, int argc, JSValu
     return JS_NewInt32(ctx, h);
 }
 
+/* Draw a line at the lower edge of each row that the event shows. GTK has grid
+ * lines, but always draws them in black, which a dark theme hides. */
+static gboolean draw_row_lines(GtkWidget *w, GdkEventExpose *ev, gpointer unused)
+{
+    GtkTreeView *view = GTK_TREE_VIEW(w);
+    const GdkColor *color = g_object_get_data(G_OBJECT(w), "mr-row-lines");
+    GtkTreeModel *model = gtk_tree_view_get_model(view);
+    GtkTreePath *path = NULL;
+    GtkTreeIter iter;
+    GdkGC *gc;
+    gint width;
+    if (!color || !model || ev->window != gtk_tree_view_get_bin_window(view))
+        return FALSE;
+    /* No path: the event shows only the empty part below the rows. */
+    if (!gtk_tree_view_get_path_at_pos(view, 0, MAX(ev->area.y, 0), &path, NULL, NULL, NULL))
+        return FALSE;
+    gc = gdk_gc_new(ev->window);
+    gdk_gc_set_rgb_fg_color(gc, color);
+    gdk_gc_set_clip_region(gc, ev->region);
+    gdk_drawable_get_size(ev->window, &width, NULL);
+    while (gtk_tree_model_get_iter(model, &iter, path)) {
+        GdkRectangle row;
+        gtk_tree_view_get_background_area(view, path, NULL, &row);
+        if (row.y >= ev->area.y + ev->area.height)
+            break;
+        gdk_draw_rectangle(ev->window, gc, TRUE, 0, row.y + row.height - 1, width, 1);
+        gtk_tree_path_next(path);
+    }
+    gtk_tree_path_free(path);
+    g_object_unref(gc);
+    return FALSE;
+}
+
+/* treeView.setRowLines(color | null): the color of the lines between the rows. */
+static JSValue h_tree_view_set_row_lines(JSContext *ctx, GObject *o, int argc, JSValueConst *argv)
+{
+    GdkColor color;
+    const char *name;
+    gboolean ok;
+    if (argc < 1 || JS_IsNull(argv[0]) || JS_IsUndefined(argv[0])) {
+        g_object_set_data(o, "mr-row-lines", NULL);
+    } else {
+        if (!JS_IsString(argv[0]))
+            return JS_ThrowTypeError(ctx, "treeView.setRowLines: expected a color or null");
+        if (!(name = JS_ToCString(ctx, argv[0])))
+            return JS_EXCEPTION;
+        if (!(ok = gdk_color_parse(name, &color)))
+            JS_ThrowTypeError(ctx, "treeView.setRowLines: '%s' is not a color", name);
+        JS_FreeCString(ctx, name);
+        if (!ok)
+            return JS_EXCEPTION;
+        g_object_set_data_full(o, "mr-row-lines", gdk_color_copy(&color), (GDestroyNotify)gdk_color_free);
+        if (!g_object_get_data(o, "mr-row-lines-on")) {
+            g_object_set_data(o, "mr-row-lines-on", GINT_TO_POINTER(1));
+            g_signal_connect_after(o, "expose-event", G_CALLBACK(draw_row_lines), NULL);
+        }
+    }
+    gtk_widget_queue_draw(GTK_WIDGET(o));
+    return JS_UNDEFINED;
+}
+
 static JSValue h_column_pack(JSContext *ctx, GObject *o, int argc, JSValueConst *argv)
 {
     GtkCellRenderer *r = arg_renderer(ctx, argc, argv, 0, "column.pack");
@@ -686,6 +747,7 @@ static const struct {
     { "treeView.selection", gtk_tree_view_get_type, h_tree_view_selection, FALSE },
     { "treeView.selectedIndex", gtk_tree_view_get_type, h_tree_view_selected_index, FALSE },
     { "treeView.selectIndex", gtk_tree_view_get_type, h_tree_view_select_index, TRUE },
+    { "treeView.setRowLines", gtk_tree_view_get_type, h_tree_view_set_row_lines, FALSE },
     { "treeView.renderer", gtk_tree_view_get_type, h_tree_view_renderer, FALSE },
     { "column.pack", gtk_tree_view_column_get_type, h_column_pack, FALSE },
     { "column.addAttribute", gtk_tree_view_column_get_type, h_column_add_attribute, FALSE },

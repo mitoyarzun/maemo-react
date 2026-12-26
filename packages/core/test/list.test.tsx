@@ -42,6 +42,23 @@ const storeOps = (t: ReturnType<typeof setup>, from: number) =>
   t.ops.slice(from).filter((o) => o[0] === 'call' && String(o[2]).startsWith('listStore.'));
 
 describe('List: mount', () => {
+  test('rowLines sets the color of the lines, and removing it removes them', () => {
+    const t = setup();
+    let update: (rowLines: string | undefined, n: number) => void;
+    function App() {
+      const [props, setProps] = useState<{ n: number; rowLines?: string }>({ n: 1, rowLines: '#445566' });
+      update = (rowLines, n) => setProps({ rowLines, n });
+      return view(rows(props.n), { rowLines: props.rowLines });
+    }
+    const lines = () => t.ops.filter((o) => o[2] === 'treeView.setRowLines').map((o) => o[3]);
+    t.renderer.render(<App />);
+    t.renderer.flushSync(() => update('#445566', 2));
+    expect(lines()).toEqual(['#445566']);
+    t.renderer.flushSync(() => update(undefined, 2));
+    expect(lines()).toEqual(['#445566', null]);
+    expect(t.errors).toEqual([]);
+  });
+
   test('makes a store with the column types, the columns and their renderers', () => {
     const t = setup();
     t.renderer.render(view(rows(2)));

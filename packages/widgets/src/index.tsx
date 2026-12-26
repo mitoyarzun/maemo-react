@@ -79,6 +79,8 @@ export type ListProps<Row extends ListRow> = Pick<CommonProps, 'key' | 'ref' | '
   onSelect?: (key: string | null, row: Row | null) => void;
   /** The user tapped a toggle. The row keeps its old value until data changes. */
   onToggle?: (key: string, field: string, value: boolean, row: Row) => void;
+  /** Draw a line between the rows in this color, for example '#445566'. */
+  rowLines?: string;
   /** Default: true when a column has a title. */
   headersVisible?: boolean;
   widthRequest?: number;

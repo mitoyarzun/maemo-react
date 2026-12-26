@@ -109,7 +109,7 @@ checkout, so the checkout must stay where it is. `create` stops with an error
 when it does not find the packages.
 
 The tablet needs `maemo-react-runtime` once:
-`npx maemo-react deploy <path>/maemo-react-runtime_0.6.0_armel.deb --host <tablet address>`.
+`npx maemo-react deploy <path>/maemo-react-runtime_0.7.0_armel.deb --host <tablet address>`.
 Deploy uses SSH on port 2222 and `sudo gainroot`, so the tablet must be in
 R&D mode. The application appears in the Extras menu.
 

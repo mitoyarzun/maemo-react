@@ -137,4 +137,14 @@ test('the helpers check the type of the object and of the arguments', () => {
   destroy(col);
 });
 
+test('treeView.setRowLines takes a color or null', () => {
+  const view = create('GtkTreeView');
+  call(view, 'treeView.setRowLines', '#445566');
+  call(view, 'treeView.setRowLines', 'red');
+  call(view, 'treeView.setRowLines', null);
+  assertThrows(() => call(view, 'treeView.setRowLines', 'no color'), /'no color' is not a color/);
+  assertThrows(() => call(view, 'treeView.setRowLines', 5), /expected a color or null/);
+  destroy(view);
+});
+
 await run();

@@ -50,6 +50,8 @@ export interface ListElementProps {
   columns?: ReadonlyArray<ListColumn>;
   /** The key of the selected row, or null. Give it to control the selection. */
   selected?: string | null;
+  /** Draw a line between the rows in this color, for example '#445566'. */
+  rowLines?: string;
   onSelect?: (key: string | null, target: WidgetTarget) => void;
   /** The user tapped a toggle. value is the new value; the row keeps its old value until data changes. */
   onToggle?: (key: string, field: string, value: boolean, target: WidgetTarget) => void;

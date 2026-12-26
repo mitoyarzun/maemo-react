@@ -187,7 +187,7 @@ function applySelected(b: Bridge, inst: ExtInstance, st: ListState, selected: st
 }
 
 export const LIST_EXT: ElementExt = {
-  props: new Set(['data', 'columns', 'selected', 'onSelect', 'onToggle']),
+  props: new Set(['data', 'columns', 'selected', 'onSelect', 'onToggle', 'rowLines']),
   update(ctx: ExtContext, inst: ExtInstance, prev: Props | null, next: Props) {
     const b = ctx.bridge;
     const columns = (next.columns ?? []) as readonly ListColumn[];
@@ -195,6 +195,7 @@ export const LIST_EXT: ElementExt = {
     let st = inst.ext as ListState | undefined;
     if (!st) st = inst.ext = create(ctx, inst, columns);
     else if (prev && prev.columns !== next.columns) checkColumns(b, st, columns);
+    if (next.rowLines !== prev?.rowLines) b.call(inst.handle, 'treeView.setRowLines', next.rowLines ?? null);
     // A removed row can change the selection. Do not report it inside the
     // commit: React must not get a state change here. Report it after.
     const was = inst.muted;
