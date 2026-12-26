@@ -6,7 +6,7 @@
 #include <curl/curl.h>
 #include "quickjs.h"
 
-#define MR_VERSION "0.5.1"
+#define MR_VERSION "0.6.0"
 #define MR_APPS_DIR "/opt/n810-modern/share/maemo-react/apps"
 
 #ifdef MR_HILDON

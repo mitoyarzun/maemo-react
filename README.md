@@ -70,6 +70,23 @@ The prelude gives `fetch`, `Headers`, `Request`, `Response`, `URL`,
 0600, written during idle time). `packages/types/globals.d.ts` lists the exact
 shape. TLS always checks the certificate against the n810-modern CA store.
 
+## Styles
+
+An application has the theme of the tablet. To change it, call `addStyle` from
+`maemo:app` before the first `render`, with a text in the gtkrc format of
+GTK 2:
+
+```ts
+addStyle(`
+  style "night" { engine "" { } bg[NORMAL] = "#141b29" fg[NORMAL] = "#f3e9d2" }
+  class "GtkWidget" style "night"
+`);
+```
+
+`engine "" { }` turns off the image engine of the Maemo themes: without it,
+their images cover your colors. The `name` of a component is its widget name
+in the rules.
+
 ## Open a web page
 
 `openUrl(url)` from `maemo:app` shows an `http` or `https` page in the browser
@@ -92,7 +109,7 @@ checkout, so the checkout must stay where it is. `create` stops with an error
 when it does not find the packages.
 
 The tablet needs `maemo-react-runtime` once:
-`npx maemo-react deploy <path>/maemo-react-runtime_0.5.1_armel.deb --host <tablet address>`.
+`npx maemo-react deploy <path>/maemo-react-runtime_0.6.0_armel.deb --host <tablet address>`.
 Deploy uses SSH on port 2222 and `sudo gainroot`, so the tablet must be in
 R&D mode. The application appears in the Extras menu.
 

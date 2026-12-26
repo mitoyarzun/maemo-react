@@ -1,7 +1,8 @@
-/* maemo:app -- quit(code), openUrl(url), args, version, platform. */
+/* maemo:app -- quit(code), openUrl(url), addStyle(text), args, version, platform. */
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include <gtk/gtk.h>
 #include "mr.h"
 
 static int app_argc;
@@ -112,7 +113,24 @@ static JSValue js_open_url(JSContext *ctx, JSValueConst this_val, int argc, JSVa
     return JS_NewBool(ctx, started);
 }
 
+/* addStyle(text): add gtkrc rules. They win over the theme of the tablet.
+   GTK reports a mistake in the text on stderr. */
+static JSValue js_add_style(JSContext *ctx, JSValueConst this_val, int argc, JSValueConst *argv)
+{
+    const char *text;
+    if (argc < 1 || !JS_IsString(argv[0]))
+        return JS_ThrowTypeError(ctx, "addStyle: the argument must be a string");
+    text = JS_ToCString(ctx, argv[0]);
+    if (!text)
+        return JS_EXCEPTION;
+    gtk_rc_parse_string(text);
+    gtk_rc_reset_styles(gtk_settings_get_default());
+    JS_FreeCString(ctx, text);
+    return JS_UNDEFINED;
+}
+
 static const JSCFunctionListEntry app_funcs[] = {
+    JS_CFUNC_DEF("addStyle", 1, js_add_style),
     JS_CFUNC_DEF("openUrl", 1, js_open_url),
     JS_CFUNC_DEF("quit", 1, js_quit),
     JS_PROP_STRING_DEF("version", MR_VERSION, 0),

@@ -8,6 +8,12 @@ declare module 'maemo:app' {
    * the command started; it does not wait for the page.
    */
   export function openUrl(url: string): boolean;
+  /**
+   * Add style rules in the gtkrc format of GTK 2: colors, fonts and sizes for
+   * the widgets. They win over the theme of the tablet. Call it before the
+   * first render. A mistake in the text goes to stderr.
+   */
+  export function addStyle(gtkrc: string): void;
   /** The path of the application module, then its arguments. */
   export const args: string[];
   /** The maemo-react version, for example "0.1.0". */
