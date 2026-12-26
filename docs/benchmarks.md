@@ -96,6 +96,32 @@ tap to select, the toggle column, the brightness `Scale` reports on release
 favorite state, the hardware Menu key with the "Reconnect" banner, and
 "Remove". At start, Diablo's GtkTreeView selects "Light 0" by itself.
 
+## Images, measured on 2026-12-26
+
+`examples/bench-image --auto` on the runtime 0.4.0 and the same N810 (kernel
+2.6.21 with the PREEMPT backport, `ondemand` governor). Each test shows 20
+generated JPEG files, one every 250 ms, timed from the click to the end of the
+paint. The table has the lowest and the highest median of three runs, in
+milliseconds.
+
+| JPEG file | Shown at | Corners | Total | JS | Decode | Paint | Longest update |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| 300x300, 19 KB | 300x300 | square | 106-113 | 18-19 | 58-70 | 19 | 228 |
+| 300x300, 19 KB | 300x300 | round | 155-162 | 23-26 | 90 | 28-35 | 261 |
+| 640x640, 74 KB | 300x300 | round | 227-228 | 16-17 | 182-185 | 27 | 391 |
+| 64x64, 1 KB | 48x48 | round | 77-78 | 42-44 | 20 | 12-13 | 101 |
+
+The clock was not constant. Each test sampled it once, and the samples were
+165, 266 or 400 MHz (165 MHz for the 64x64 file in all three runs). Do not
+read these times as times at 400 MHz.
+
+"Decode" is all the time in the native bridge: the decode, the round corners
+and the widget calls. The peak memory of the process was 9.2 MB (VmHWM, run 3).
+The download is not measured, and neither is a run while music plays.
+
+An image blocks the main loop for its whole update. Ask the server for a
+300x300 file, not 640x640, when the image is 300 pixels wide on the screen.
+
 ## Open items for M2b
 
 1. Make the JavaScript part of an update faster: at 165 MHz, a change of one
