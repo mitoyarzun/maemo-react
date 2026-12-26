@@ -248,6 +248,30 @@ describe('updates', () => {
     expect(t.childrenOf(t.ofType('GtkVBox')[0])).toEqual([]);
   });
 
+  test('a button takes text or one widget, and can change from a widget to text', () => {
+    const t = setup();
+    const icon = (
+      <gtk-hbox>
+        <gtk-label>x</gtk-label>
+      </gtk-hbox>
+    );
+    const view = (child: string | typeof icon) => (
+      <hildon-window>
+        <gtk-button>{child}</gtk-button>
+      </hildon-window>
+    );
+    const root = t.renderer.render(view(icon));
+    const [button] = t.ofType('GtkButton');
+    expect(t.childrenOf(button)).toEqual(t.ofType('GtkHBox'));
+    expect(t.props(button).label).toBeUndefined();
+    root.render(view('text'));
+    expect(t.childrenOf(button)).toEqual([]);
+    expect(t.props(button).label).toBe('text');
+    expect(t.errors).toEqual([]);
+    root.render(view(icon));
+    expect(t.errors.join()).toMatch(/cannot change from text to a widget; give it a new key/);
+  });
+
   test('a changed child prop goes to the box', () => {
     const t = setup();
     const view = (expand: boolean) => (

@@ -97,8 +97,9 @@ export function createHostConfig(b: Bridge, platform: Platform, hooks: HostHooks
   }
 
   function applyText(inst: Instance, prev: Props | null, next: Props) {
-    if (inst.def.children !== 'text') return;
+    if (!inst.def.textProp) return;
     const after = textOf(next.children);
+    if (after === null && inst.def.children === 'button') return; // it contains a widget
     if (after === null) throw new Error(`<${inst.type}> can contain only text`);
     if (prev && textOf(prev.children) === after) return;
     b.set(inst.handle, inst.def.textProp!, after);
@@ -180,7 +181,7 @@ export function createHostConfig(b: Bridge, platform: Platform, hooks: HostHooks
       b.call(parent.handle, reorder, child.handle, to);
       return;
     }
-    if ((model === 'single' || model === 'scrolled') && parent.childCount > 0) {
+    if ((model === 'single' || model === 'scrolled' || model === 'button') && parent.childCount > 0) {
       throw new Error(`<${parent.type}> can contain only one child; put the children in a box`);
     }
     child.parent = parent;
@@ -263,7 +264,10 @@ export function createHostConfig(b: Bridge, platform: Platform, hooks: HostHooks
     resetAfterCommit: () => {},
     preparePortalMount: () => {},
 
-    shouldSetTextContent: (type: string) => ELEMENTS[type]?.children === 'text',
+    shouldSetTextContent(type: string, props: Props) {
+      const model = ELEMENTS[type]?.children;
+      return model === 'text' || (model === 'button' && textOf(props.children) !== null);
+    },
 
     createInstance(type: string, props: Props): Instance {
       const def = ELEMENTS[type];
@@ -323,7 +327,10 @@ export function createHostConfig(b: Bridge, platform: Platform, hooks: HostHooks
       applyChildProps(inst, prev);
     },
     commitTextUpdate: (inst: Instance, _prev: string, next: string) => b.set(inst.handle, 'label', next),
-    resetTextContent: () => {},
+    resetTextContent(inst: Instance) {
+      // GTK does not remove the label that it made for the text.
+      throw new Error(`<${inst.type}> cannot change from text to a widget; give it a new key`);
+    },
     clearContainer: () => {},
     hideInstance: (inst: Instance) => b.call(inst.handle, 'widget.hide'),
     unhideInstance: (inst: Instance) => b.call(inst.handle, 'widget.show'),

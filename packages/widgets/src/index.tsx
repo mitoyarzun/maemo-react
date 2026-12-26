@@ -37,7 +37,10 @@ export type ButtonProps = Omit<El<'gtk-button'>, 'onClicked'> & {
   onClick?: () => void;
 };
 
-/** A push button. The children are its label. */
+/**
+ * A push button. The children are its label, or one widget, such as a Box with
+ * an Image and a Label. To change from text to a widget, give it a new key.
+ */
 export function Button({ onClick, ...rest }: ButtonProps) {
   return <gtk-button {...rest} onClicked={onClick ? () => onClick() : undefined} />;
 }

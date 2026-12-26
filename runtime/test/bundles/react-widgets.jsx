@@ -121,6 +121,30 @@ test('a menu item activates, and a banner shows', () => {
   banner('Saved');
 });
 
+test('a button takes a widget, and can change to text', async () => {
+  let button;
+  let show;
+  function Buttons() {
+    const [icon, setIcon] = useState(true);
+    show = setIcon;
+    return (
+      <Window title="button test">
+        <Button ref={(r) => (button = r)}>{icon ? <Box><Label>x</Label></Box> : 'text'}</Button>
+      </Window>
+    );
+  }
+  const start = stats().handles;
+  const own = render(<Buttons />);
+  const later = () => new Promise((done) => setTimeout(done, 50));
+  await later();
+  assertEqual(button.get('label'), null);
+  show(false);
+  await later();
+  assertEqual(button.get('label'), 'text');
+  own.unmount();
+  assertEqual(stats().handles, start);
+});
+
 test('unmount releases every handle', () => {
   root.unmount();
   assertEqual(stats().handles, before);
