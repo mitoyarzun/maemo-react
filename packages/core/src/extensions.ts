@@ -60,6 +60,33 @@ export const COMBO_EXT: ElementExt = {
   },
 };
 
+/** data, width, height, radius, onLoad and onError of a GtkImage. */
+export const IMAGE_EXT: ElementExt = {
+  props: new Set(['data', 'width', 'height', 'radius', 'onLoad', 'onError']),
+  update(ctx: ExtContext, inst: ExtInstance, prev: Props | null, next: Props) {
+    const data = next.data ?? null;
+    // The decode is slow on the tablet. Do it only when one of these changes.
+    if (prev ? (prev.data ?? null) === data && ['width', 'height', 'radius'].every((k) => prev[k] === next[k]) : !data) return;
+    // The handlers run after the commit: React does not allow an update in it.
+    const later = (prop: string, ...args: unknown[]) =>
+      queueMicrotask(() => {
+        const fn = inst.props[prop];
+        // inst.muted: the widget is gone. Other data: a newer image is in the widget.
+        if (inst.muted || typeof fn !== 'function' || (inst.props.data ?? null) !== data) return;
+        ctx.run(() => fn(...args, inst.target));
+      });
+    try {
+      const size = ctx.bridge.call(inst.handle, 'image.setData', data, next.width, next.height, next.radius);
+      if (data) later('onLoad', size);
+    } catch (e) {
+      // A bad image must not take down the application. Show nothing.
+      ctx.bridge.call(inst.handle, 'image.setData', null);
+      if (typeof next.onError === 'function') later('onError', e);
+      else console.error('maemo-react: cannot show an image:', e instanceof Error ? e.message : e);
+    }
+  },
+};
+
 /**
  * onTopmostChange of a window: true when the window is on top. Hildon has
  * the is-topmost property (notify::is-topmost); a GtkWindow on the desktop

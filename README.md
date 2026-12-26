@@ -45,6 +45,22 @@ does not run the handler for a change that it makes itself. The handler runs
 only for a change by the user. The handler can keep the old state: the next
 render puts the old value back in the widget.
 
+## Images
+
+```tsx
+<Image src="https://example.com/cover.jpg" width={300} height={300} radius={4} onError={showError} />
+```
+
+`Image` shows a file from an `http` or `https` address (`src`), or from its
+bytes (`data`, an `ArrayBuffer`). It uses the decoders of gdk-pixbuf, for
+example JPEG and PNG. The image is scaled to fit in `width` x `height` and
+keeps its proportions. The decoder scales during the load, so a large JPEG
+does not use the memory of its full size. `radius` rounds the corners.
+
+The widget has its size before the image arrives. A new `src` clears the old
+image and stops its download. There is no cache. The decode runs on the main
+loop, so ask the server for a file near the size on the screen.
+
 ## Web globals
 
 The prelude gives `fetch`, `Headers`, `Request`, `Response`, `URL`,
@@ -71,12 +87,12 @@ checkout, so the checkout must stay where it is. `create` stops with an error
 when it does not find the packages.
 
 The tablet needs `maemo-react-runtime` once:
-`npx maemo-react deploy <path>/maemo-react-runtime_0.3.0_armel.deb --host <tablet address>`.
+`npx maemo-react deploy <path>/maemo-react-runtime_0.4.0_armel.deb --host <tablet address>`.
 Deploy uses SSH on port 2222 and `sudo gainroot`, so the tablet must be in
 R&D mode. The application appears in the Extras menu.
 
 See `examples/hello` (fetch over HTTPS; `docs/hello-emulator.png` shows it in
 the emulator), `examples/widgets` (every M2a component: `List`, `Scale`,
 `ComboBox`, `ToggleButton`, `CheckButton`, `Menu` and `banner()`;
-`docs/widgets-emulator.png` shows it) and `examples/bench` (the frame
-benchmark). `docs/benchmarks.md` has the results from a real N810.
+`docs/widgets-emulator.png` shows it), `examples/bench` (the frame
+benchmark) and `examples/bench-image` (the image benchmark). `docs/benchmarks.md` has the results from a real N810.

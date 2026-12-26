@@ -14,6 +14,7 @@ export const ELEMENTS = {
   'gtk-toggle-button': ['GtkToggleButton', 'text'],
   'gtk-check-button': ['GtkCheckButton', 'text'],
   'gtk-entry': ['GtkEntry', 'none'],
+  'gtk-image': ['GtkImage', 'none'],
   'gtk-hscale': ['GtkHScale', 'none'],
   'gtk-vscale': ['GtkVScale', 'none'],
   'gtk-combo-box': ['GtkComboBox', 'none'],
@@ -27,6 +28,7 @@ export const ELEMENTS = {
 /** Element -> the interface of its extension props (packages/core/src/list.ts and extensions.ts). */
 export const EXTRA_PROPS = {
   'gtk-tree-view': 'ListElementProps',
+  'gtk-image': 'ImageElementProps',
   'gtk-hscale': 'RangeElementProps',
   'gtk-vscale': 'RangeElementProps',
   'gtk-combo-box': 'ComboElementProps',
@@ -82,6 +84,21 @@ export interface RangeElementProps {
 export interface ComboElementProps {
   /** The text rows. A change of the rows keeps the active prop. */
   items?: ReadonlyArray<string>;
+}
+
+/** The props of <gtk-image> that the renderer applies itself. */
+export interface ImageElementProps {
+  /** The bytes of an image file, for example a JPEG or a PNG. null shows nothing. A new buffer is a new image. */
+  data?: ArrayBuffer | null;
+  /** The image is scaled to fit in width x height pixels, and keeps its proportions. */
+  width?: number;
+  height?: number;
+  /** Round the corners by this many pixels. */
+  radius?: number;
+  /** The image is in the widget. size is [width, height] after the scaling. */
+  onLoad?: (size: [number, number], target: WidgetTarget) => void;
+  /** The data is not an image that the tablet can decode. */
+  onError?: (error: unknown, target: WidgetTarget) => void;
 }
 
 /** The props of <hildon-window> that the renderer applies itself. */

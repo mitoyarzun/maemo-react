@@ -3,12 +3,18 @@
 
     server.py <port> <cert.pem> <key.pem>
 """
+import base64
 import gzip
 import json
 import ssl
 import sys
 import time
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+
+
+# A red PNG of 8 x 4 pixels.
+PNG = base64.b64decode(
+    'iVBORw0KGgoAAAANSUhEUgAAAAgAAAAECAIAAAA8r+mnAAAAEklEQVR4nGP4z8CAFWEXJUsCAFpeH+EeQoQoAAAAAElFTkSuQmCC')
 
 
 class Handler(BaseHTTPRequestHandler):
@@ -51,6 +57,8 @@ class Handler(BaseHTTPRequestHandler):
             self.send(200, b'slow')
         elif self.path == '/big':
             self.send(200, b'x' * (1024 * 1024), 'application/octet-stream')
+        elif self.path == '/image.png':
+            self.send(200, PNG, 'image/png')
         elif self.path == '/gzip':
             self.send(200, gzip.compress(b'compressed text ' * 100), 'text/plain',
                       [('Content-Encoding', 'gzip')])

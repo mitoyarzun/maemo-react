@@ -1,5 +1,5 @@
 import type { Bridge, Handle, Platform, WidgetTarget } from './bridge.js';
-import { COMBO_EXT, RANGE_EXT, WINDOW_EXT } from './extensions.js';
+import { COMBO_EXT, IMAGE_EXT, RANGE_EXT, WINDOW_EXT } from './extensions.js';
 import { LIST_EXT } from './list.js';
 
 /** How an element takes children. */
@@ -65,6 +65,7 @@ export const ELEMENTS: Record<string, ElementDef> = {
   'gtk-toggle-button': { gtype: 'GtkToggleButton', children: 'text', textProp: 'label' },
   'gtk-check-button': { gtype: 'GtkCheckButton', children: 'text', textProp: 'label' },
   'gtk-entry': { gtype: 'GtkEntry', children: 'none' },
+  'gtk-image': { gtype: 'GtkImage', children: 'none', ext: IMAGE_EXT },
   'gtk-hscale': { gtype: 'GtkHScale', children: 'none', ext: RANGE_EXT },
   'gtk-vscale': { gtype: 'GtkVScale', children: 'none', ext: RANGE_EXT },
   'gtk-combo-box': { gtype: 'GtkComboBox', children: 'none', ext: COMBO_EXT },

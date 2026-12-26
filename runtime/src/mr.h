@@ -6,7 +6,7 @@
 #include <curl/curl.h>
 #include "quickjs.h"
 
-#define MR_VERSION "0.3.0"
+#define MR_VERSION "0.4.0"
 #define MR_APPS_DIR "/opt/n810-modern/share/maemo-react/apps"
 
 #ifdef MR_HILDON
@@ -75,6 +75,9 @@ int mr_closure_count(void);
 
 /* helpers.c */
 JSValue mr_call_helper(JSContext *ctx, GObject *o, const char *name, int argc, JSValueConst *argv);
+
+/* image.c */
+JSValue mr_image_set_data(JSContext *ctx, GObject *o, int argc, JSValueConst *argv);
 
 /* debug.c */
 JSModuleDef *mr_init_debug(JSContext *ctx, const char *name);

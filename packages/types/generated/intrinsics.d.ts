@@ -74,6 +74,21 @@ export interface ComboElementProps {
   items?: ReadonlyArray<string>;
 }
 
+/** The props of <gtk-image> that the renderer applies itself. */
+export interface ImageElementProps {
+  /** The bytes of an image file, for example a JPEG or a PNG. null shows nothing. A new buffer is a new image. */
+  data?: ArrayBuffer | null;
+  /** The image is scaled to fit in width x height pixels, and keeps its proportions. */
+  width?: number;
+  height?: number;
+  /** Round the corners by this many pixels. */
+  radius?: number;
+  /** The image is in the widget. size is [width, height] after the scaling. */
+  onLoad?: (size: [number, number], target: WidgetTarget) => void;
+  /** The data is not an image that the tablet can decode. */
+  onError?: (error: unknown, target: WidgetTarget) => void;
+}
+
 /** The props of <hildon-window> that the renderer applies itself. */
 export interface WindowElementProps {
   /** The window came on top (true) or went behind another (false). Not called at mount. */
@@ -515,6 +530,7 @@ export interface MaemoIntrinsicElements {
   'gtk-toggle-button': GtkToggleButtonProps & { children?: string | number | Array<string | number> };
   'gtk-check-button': GtkCheckButtonProps & { children?: string | number | Array<string | number> };
   'gtk-entry': GtkEntryProps & { children?: never };
+  'gtk-image': GtkImageProps & ImageElementProps & { children?: never };
   'gtk-hscale': Omit<GtkHScaleProps, 'onChangeValue'> & RangeElementProps & { children?: never };
   'gtk-vscale': Omit<GtkVScaleProps, 'onChangeValue'> & RangeElementProps & { children?: never };
   'gtk-combo-box': Omit<GtkComboBoxProps, 'model'> & ComboElementProps & { children?: never };

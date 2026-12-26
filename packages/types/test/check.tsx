@@ -2,7 +2,7 @@
 // that is marked as an expected error must really be an error.
 import { useState } from 'react';
 import { banner, render } from '@maemo-react/core';
-import { Box, Button, CheckButton, ComboBox, Entry, Label, List, Menu, MenuItem, MenuSeparator, Scale, ScrolledWindow, ToggleButton, Window } from '@maemo-react/widgets';
+import { Box, Button, CheckButton, ComboBox, Entry, Image, Label, List, Menu, MenuItem, MenuSeparator, Scale, ScrolledWindow, ToggleButton, Window } from '@maemo-react/widgets';
 import { request } from 'maemo:http';
 import { quit } from 'maemo:app';
 
@@ -32,6 +32,10 @@ function App() {
         <ComboBox items={['heat', 'cool']} active={0} onChangeActive={(i, item) => console.log(i, item)} />
         <ToggleButton active onToggle={(a) => console.log(a)}>Favorite</ToggleButton>
         <CheckButton active={false}>Check</CheckButton>
+        <gtk-image data={new ArrayBuffer(1)} width={64} height={64} radius={4} onLoad={([w, h]) => setN(w * h)} />
+        <Image src="https://example.com/a.jpg" width={64} height={64} onError={(e) => console.log(e)} />
+        {/* @ts-expect-error: data is an ArrayBuffer */}
+        <gtk-image data="x" />
         {/* @ts-expect-error: onToggle gets a boolean */}
         <ToggleButton onToggle={(a: string) => console.log(a)}>x</ToggleButton>
         {/* @ts-expect-error: a row key is a string */}

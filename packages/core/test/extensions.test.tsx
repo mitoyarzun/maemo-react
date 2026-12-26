@@ -288,3 +288,62 @@ describe('Window (hildon-window)', () => {
     expect(t.ops.filter((op) => op[0] === 'connect' && op[1] === win && op[2] === 'notify::is-topmost')).toHaveLength(1);
   });
 });
+
+describe('Image (gtk-image)', () => {
+  const A = new ArrayBuffer(1);
+  const B = new ArrayBuffer(2);
+  const ui = (props: object) => (
+    <hildon-window>
+      <gtk-image {...props} />
+    </hildon-window>
+  );
+  const decodes = (t: ReturnType<typeof setup>) => t.ops.filter((o) => o[2] === 'image.setData').map((o) => o.slice(3));
+
+  test('decodes once, and again only for new data or a new size', () => {
+    const t = setup();
+    const root = t.renderer.render(ui({ data: A, width: 100, height: 80, radius: 4 }));
+    root.render(ui({ data: A, width: 100, height: 80, radius: 4, onLoad: () => {} }));
+    expect(decodes(t)).toEqual([[A, 100, 80, 4]]);
+    root.render(ui({ data: B, width: 100, height: 80, radius: 4 }));
+    root.render(ui({ data: B, width: 50, height: 80, radius: 4 }));
+    root.render(ui({ data: null, width: 50, height: 80, radius: 4 }));
+    expect(decodes(t).slice(1)).toEqual([[B, 100, 80, 4], [B, 50, 80, 4], [null, 50, 80, 4]]);
+  });
+
+  test('no data at mount makes no call', () => {
+    const t = setup();
+    t.renderer.render(ui({ width: 100, height: 80 }));
+    expect(decodes(t)).toEqual([]);
+  });
+
+  test('bad data clears the image and runs onError after the commit; the tree stays', async () => {
+    const t = setup();
+    const call = t.bridge.call;
+    t.bridge.call = (h, helper, ...args) => {
+      if (helper === 'image.setData' && args[0] === B) throw new TypeError('bad image');
+      return call(h, helper, ...args);
+    };
+    const got: string[] = [];
+    const root = t.renderer.render(ui({ data: A }));
+    root.render(ui({ data: B, onError: (e: Error) => got.push(e.message) }));
+    expect(got).toEqual([]);
+    await Promise.resolve();
+    expect(got).toEqual(['bad image']);
+    expect(decodes(t).at(-1)).toEqual([null]);
+    expect(t.errors).toEqual([]);
+    expect(t.ofType('GtkImage')).toHaveLength(1);
+  });
+
+  test('onLoad does not run for an image that was replaced or removed', async () => {
+    const t = setup();
+    const got: string[] = [];
+    const root = t.renderer.render(ui({ data: A, onLoad: () => got.push('a') }));
+    root.render(ui({ data: B, onLoad: () => got.push('b') }));
+    await Promise.resolve();
+    expect(got).toEqual(['b']);
+    root.render(ui({ data: A, onLoad: () => got.push('a') }));
+    root.unmount();
+    await Promise.resolve();
+    expect(got).toEqual(['b']);
+  });
+});

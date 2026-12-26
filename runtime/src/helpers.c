@@ -695,6 +695,7 @@ static const struct {
     { "range.getValue", gtk_range_get_type, h_range_get_value, FALSE },
     { "comboBox.setItems", gtk_combo_box_get_type, h_combo_set_items, TRUE },
     { "comboBox.activeText", gtk_combo_box_get_type, h_combo_active_text, FALSE },
+    { "image.setData", gtk_image_get_type, mr_image_set_data, FALSE },
     { "menu.reorder", gtk_menu_get_type, h_menu_reorder, FALSE },
     { "window.setMenu", gtk_window_get_type, h_window_set_menu, FALSE },
     { "window.banner", gtk_window_get_type, h_window_banner, FALSE },

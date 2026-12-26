@@ -1,5 +1,5 @@
 // Typed components with friendly names over the maemo-react elements.
-import type { ReactNode } from 'react';
+import { useEffect, useState, type ReactNode } from 'react';
 import type { CommonProps, ListColumn, ListRow, MaemoIntrinsicElements, WidgetTarget } from '@maemo-react/types';
 
 type El<K extends keyof MaemoIntrinsicElements> = MaemoIntrinsicElements[K];
@@ -163,6 +163,56 @@ export function ComboBox({ items, onChangeActive, ...rest }: ComboBoxProps) {
             }
           : undefined
       }
+    />
+  );
+}
+
+export type ImageProps = Omit<El<'gtk-image'>, 'onLoad' | 'onError' | 'children'> & {
+  /** The http or https address of the image. Do not give data also. */
+  src?: string | null;
+  onLoad?: (size: [number, number]) => void;
+  /** The download failed, or the bytes are not an image. */
+  onError?: (error: unknown) => void;
+};
+
+/**
+ * An image from src (an address) or from data (the bytes of a file). Give
+ * width and height: the widget then keeps its size while the image loads, and
+ * the decoder makes only the pixels that the screen needs. A change of src
+ * clears the old image and stops its download.
+ */
+export function Image({ src, data, width, height, onLoad, onError, ...rest }: ImageProps) {
+  const [loaded, setLoaded] = useState<{ src: string; data: ArrayBuffer } | null>(null);
+  useEffect(() => {
+    if (!src) return undefined;
+    const stop = new AbortController();
+    fetch(src, { signal: stop.signal })
+      .then((r) => {
+        if (!r.ok) throw new Error(`Image: HTTP ${r.status} for ${src}`);
+        return r.arrayBuffer();
+      })
+      .then((bytes) => {
+        if (!stop.signal.aborted) setLoaded({ src, data: bytes });
+      })
+      .catch((e) => {
+        if (stop.signal.aborted) return;
+        if (onError) onError(e);
+        else console.error('maemo-react:', e instanceof Error ? e.message : e);
+      });
+    return () => stop.abort();
+    // Not onError: a new function on each render must not start the download again.
+  }, [src]);
+  const bytes = src ? (loaded?.src === src ? loaded.data : null) : data;
+  return (
+    <gtk-image
+      widthRequest={width}
+      heightRequest={height}
+      {...rest}
+      data={bytes}
+      width={width}
+      height={height}
+      onLoad={onLoad ? (size) => onLoad(size) : undefined}
+      onError={onError ? (e) => onError(e) : undefined}
     />
   );
 }
