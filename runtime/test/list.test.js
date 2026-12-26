@@ -72,7 +72,7 @@ test('errors: column types, row counts, rows and columns', () => {
   assertThrows(() => call(s, 'listStore.move', 0, 4), /no row 4/);
   assertEqual(call(s, 'listStore.length'), 1);
   const bad = create('GtkListStore');
-  assertThrows(() => call(bad, 'listStore.setColumnTypes', ['date']), /column 0 is not 'string', 'boolean' or 'number'/);
+  assertThrows(() => call(bad, 'listStore.setColumnTypes', ['date']), /column 0 is not 'string', 'boolean', 'number' or 'image'/);
   assertThrows(() => call(bad, 'listStore.setColumnTypes', []), /at least one column/);
   destroy(s);
   destroy(bad);
@@ -145,6 +145,35 @@ test('treeView.setRowLines takes a color or null', () => {
   assertThrows(() => call(view, 'treeView.setRowLines', 'no color'), /'no color' is not a color/);
   assertThrows(() => call(view, 'treeView.setRowLines', 5), /expected a color or null/);
   destroy(view);
+});
+
+// A red PNG of 8 x 4 pixels.
+const PNG = bytes('iVBORw0KGgoAAAANSUhEUgAAAAgAAAAECAIAAAA8r+mnAAAAEklEQVR4nGP4z8CAFWEXJUsCAFpeH+EeQoQoAAAAAElFTkSuQmCC');
+
+function bytes(base64) {
+  const abc = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/';
+  const out = [];
+  let acc = 0;
+  let bits = 0;
+  for (const c of base64.replace(/=+$/, '')) {
+    acc = ((acc << 6) | abc.indexOf(c)) & 0xffff;
+    bits += 6;
+    if (bits >= 8) out.push((acc >> (bits -= 8)) & 0xff);
+  }
+  return new Uint8Array(out).buffer;
+}
+
+test('an image column takes the bytes of an image file, or null', () => {
+  const s = create('GtkListStore');
+  call(s, 'listStore.setColumnTypes', ['image']);
+  call(s, 'listStore.insert', 0, [PNG]);
+  call(s, 'listStore.insert', 1, [null]);
+  call(s, 'listStore.set', 1, 0, PNG);
+  call(s, 'listStore.set', 0, 0, null);
+  assertThrows(() => call(s, 'listStore.insert', 0, [new ArrayBuffer(9)]), /TypeError: listStore.insert: /);
+  assertThrows(() => call(s, 'listStore.set', 0, 0, 'x'), /TypeError/);
+  assertEqual(call(s, 'listStore.length'), 2);
+  destroy(s);
 });
 
 await run();

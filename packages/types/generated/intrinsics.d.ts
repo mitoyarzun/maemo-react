@@ -35,8 +35,8 @@ export interface ListRow {
 export interface ListColumn {
   /** The field of the row that the column shows. */
   field: string;
-  /** 'text' (default) shows the value as text. 'toggle' shows a check box for a boolean, and nothing for null. */
-  kind?: 'text' | 'toggle';
+  /** 'text' (default) shows the value as text. 'toggle' shows a check box for a boolean, and nothing for null. 'image' shows the bytes of an image file. */
+  kind?: 'text' | 'toggle' | 'image';
   /** The header text. */
   title?: string;
   /** Take the extra width. */

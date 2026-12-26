@@ -15,8 +15,11 @@ export interface ListRow {
 export interface ListColumn {
   /** The field of the row that the column shows. */
   field: string;
-  /** 'text' (default) shows the value as text. 'toggle' shows a check box for a boolean, and nothing for null. */
-  kind?: 'text' | 'toggle';
+  /**
+   * 'text' (default) shows the value as text. 'toggle' shows a check box for a boolean, and nothing for null.
+   * 'image' shows the bytes of an image file (an ArrayBuffer) at its own size, and nothing for null.
+   */
+  kind?: 'text' | 'toggle' | 'image';
   /** The header text. */
   title?: string;
   /** Take the extra width. */
@@ -25,10 +28,12 @@ export interface ListColumn {
 
 interface StoreColumn {
   field: string;
-  kind: 'text' | 'toggle';
+  kind: 'text' | 'toggle' | 'image';
   /** The first store column of this column. A toggle takes two: active and visible. */
   at: number;
 }
+
+const RENDERERS = { text: 'GtkCellRendererText', toggle: 'GtkCellRendererToggle', image: 'GtkCellRendererPixbuf' };
 
 interface ListState {
   store: Handle;
@@ -51,6 +56,7 @@ type Props = Record<string, unknown>;
 function cellValues(col: StoreColumn, row: ListRow): unknown[] {
   const v = row[col.field];
   if (col.kind === 'toggle') return [v === true, v !== null && v !== undefined];
+  if (col.kind === 'image') return [v ?? null];
   return [v === null || v === undefined ? '' : String(v)];
 }
 
@@ -67,7 +73,7 @@ function storeColumns(columns: readonly ListColumn[]): { columns: StoreColumn[];
     const kind = c.kind ?? 'text';
     out.push({ field: c.field, kind, at: kinds.length });
     if (kind === 'toggle') kinds.push('boolean', 'boolean');
-    else kinds.push('string');
+    else kinds.push(kind === 'image' ? 'image' : 'string');
   }
   return { columns: out, kinds };
 }
@@ -99,7 +105,7 @@ function create(ctx: ExtContext, inst: ExtInstance, columns: readonly ListColumn
     if (c.title !== undefined) b.set(col, 'title', c.title);
     if (c.expand) b.set(col, 'expand', true);
     const sc = cols[i];
-    const renderer = b.create(sc.kind === 'toggle' ? 'GtkCellRendererToggle' : 'GtkCellRendererText');
+    const renderer = b.create(RENDERERS[sc.kind]);
     inst.extra.push(renderer);
     b.call(col, 'column.pack', renderer);
     if (sc.kind === 'toggle') {
@@ -114,7 +120,7 @@ function create(ctx: ExtContext, inst: ExtInstance, columns: readonly ListColumn
         ctx.run(() => fn(key, sc.field, row[sc.field] !== true, inst.target));
       });
     } else {
-      b.call(col, 'column.addAttribute', renderer, 'text', sc.at);
+      b.call(col, 'column.addAttribute', renderer, sc.kind === 'image' ? 'pixbuf' : 'text', sc.at);
     }
     b.call(h, 'treeView.appendColumn', col);
   });

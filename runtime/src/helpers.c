@@ -172,7 +172,8 @@ static int row_iter(JSContext *ctx, GtkTreeModel *model, int32_t index, GtkTreeI
     return 0;
 }
 
-/* Initialise out with the type of store column col and convert v into it. */
+/* Initialise out with the type of store column col and convert v into it. An image
+ * column takes the bytes of an image file, or null. */
 static int cell_value(JSContext *ctx, GtkTreeModel *model, int32_t col, JSValueConst v, GValue *out, const char *helper)
 {
     if (col < 0 || col >= gtk_tree_model_get_n_columns(model)) {
@@ -180,6 +181,15 @@ static int cell_value(JSContext *ctx, GtkTreeModel *model, int32_t col, JSValueC
         return -1;
     }
     g_value_init(out, gtk_tree_model_get_column_type(model, col));
+    if (G_VALUE_HOLDS(out, GDK_TYPE_PIXBUF)) {
+        GdkPixbuf *pixbuf;
+        if (JS_IsNull(v) || JS_IsUndefined(v))
+            return 0;
+        if (!(pixbuf = mr_decode_image(ctx, v, helper)))
+            return -1;
+        g_value_take_object(out, pixbuf);
+        return 0;
+    }
     return mr_js_to_gvalue(ctx, v, out, NULL, helper);
 }
 
@@ -202,8 +212,10 @@ static JSValue h_list_store_set_column_types(JSContext *ctx, GObject *o, int arg
             types[i] = G_TYPE_BOOLEAN;
         else if (s && !strcmp(s, "number"))
             types[i] = G_TYPE_DOUBLE;
+        else if (s && !strcmp(s, "image"))
+            types[i] = GDK_TYPE_PIXBUF;
         else {
-            JS_ThrowTypeError(ctx, "listStore.setColumnTypes: column %u is not 'string', 'boolean' or 'number'", i);
+            JS_ThrowTypeError(ctx, "listStore.setColumnTypes: column %u is not 'string', 'boolean', 'number' or 'image'", i);
             bad = 1;
         }
         if (s)

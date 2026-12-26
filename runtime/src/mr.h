@@ -4,9 +4,10 @@
 
 #include <glib-object.h>
 #include <curl/curl.h>
+#include <gdk-pixbuf/gdk-pixbuf.h>
 #include "quickjs.h"
 
-#define MR_VERSION "0.7.0"
+#define MR_VERSION "0.8.0"
 #define MR_APPS_DIR "/opt/n810-modern/share/maemo-react/apps"
 
 #ifdef MR_HILDON
@@ -77,6 +78,8 @@ int mr_closure_count(void);
 JSValue mr_call_helper(JSContext *ctx, GObject *o, const char *name, int argc, JSValueConst *argv);
 
 /* image.c */
+/* Decode an image file; NULL and an exception for bad data. The caller owns it. */
+GdkPixbuf *mr_decode_image(JSContext *ctx, JSValueConst data, const char *helper);
 JSValue mr_image_set_data(JSContext *ctx, GObject *o, int argc, JSValueConst *argv);
 
 /* debug.c */

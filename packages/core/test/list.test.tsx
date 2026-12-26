@@ -59,6 +59,23 @@ describe('List: mount', () => {
     expect(t.errors).toEqual([]);
   });
 
+  test('an image column gives the bytes to the store and shows them as a pixbuf', () => {
+    const t = setup();
+    const icon = new ArrayBuffer(4);
+    const data = [{ key: 'a', icon }, { key: 'b', icon: null }, { key: 'c' }];
+    t.renderer.render(
+      <hildon-window>
+        <gtk-tree-view data={data} columns={[{ field: 'icon', kind: 'image' }]} />
+      </hildon-window>,
+    );
+    const [store] = t.ofType('GtkListStore');
+    const [renderer] = t.ofType('GtkCellRendererPixbuf');
+    expect(t.ops).toContainEqual(['call', store, 'listStore.setColumnTypes', ['image']]);
+    expect(t.ops).toContainEqual(['call', t.ofType('GtkTreeViewColumn')[0], 'column.addAttribute', renderer, 'pixbuf', 0]);
+    expect(t.rowsOf(store)).toEqual([[icon], [null], [null]]);
+    expect(t.errors).toEqual([]);
+  });
+
   test('makes a store with the column types, the columns and their renderers', () => {
     const t = setup();
     t.renderer.render(view(rows(2)));

@@ -1,4 +1,4 @@
-/* image.setData: decode an image file from memory into a GtkImage. The
+/* image.setData, and the images of a list: decode an image file from memory. The
    decoders are gdk-pixbuf's; Diablo has the JPEG and PNG loaders. */
 #include <gtk/gtk.h>
 #include "mr.h"
@@ -60,19 +60,47 @@ static int arg_size(JSContext *ctx, int argc, JSValueConst *argv, int i, const c
     return 0;
 }
 
+/* Decode an image file, scaled to fit the box; no box means its own size. The
+   caller owns the result. NULL means that an exception is set. */
+static GdkPixbuf *decode(JSContext *ctx, JSValueConst data, Box *box, const char *helper)
+{
+    GdkPixbufLoader *loader;
+    GdkPixbuf *pixbuf = NULL;
+    GError *err = NULL;
+    size_t len;
+    uint8_t *buf;
+    gboolean ok;
+
+    if (!(buf = JS_GetArrayBuffer(ctx, &len, data))) /* a TypeError if it is not one */
+        return NULL;
+    loader = gdk_pixbuf_loader_new();
+    if (box)
+        g_signal_connect(loader, "size-prepared", G_CALLBACK(on_size_prepared), box);
+    ok = gdk_pixbuf_loader_write(loader, buf, len, &err);
+    /* Always close the loader. Only the first error is of interest. */
+    ok = gdk_pixbuf_loader_close(loader, ok ? &err : NULL) && ok;
+    if (ok && (pixbuf = gdk_pixbuf_loader_get_pixbuf(loader)))
+        g_object_ref(pixbuf);
+    g_object_unref(loader);
+    if (!pixbuf)
+        JS_ThrowTypeError(ctx, "%s: %s", helper, err ? err->message : "no image in the data");
+    g_clear_error(&err);
+    return pixbuf;
+}
+
+GdkPixbuf *mr_decode_image(JSContext *ctx, JSValueConst data, const char *helper)
+{
+    return decode(ctx, data, NULL, helper);
+}
+
 /* image.setData(buffer, width, height, radius): show the image, scaled to fit
    the box; 0 or undefined means no limit. Returns [width, height] in pixels.
    image.setData(null) clears the widget. A bad image keeps the old one. */
 JSValue mr_image_set_data(JSContext *ctx, GObject *o, int argc, JSValueConst *argv)
 {
-    GdkPixbufLoader *loader;
-    GdkPixbuf *pixbuf = NULL;
-    GError *err = NULL;
+    GdkPixbuf *pixbuf;
     Box box;
     int radius;
-    size_t len;
-    uint8_t *buf;
-    gboolean ok;
     JSValue result;
 
     if (argc < 1 || JS_IsNull(argv[0]) || JS_IsUndefined(argv[0])) {
@@ -82,22 +110,8 @@ JSValue mr_image_set_data(JSContext *ctx, GObject *o, int argc, JSValueConst *ar
     if (arg_size(ctx, argc, argv, 1, "width", &box.width) || arg_size(ctx, argc, argv, 2, "height", &box.height)
         || arg_size(ctx, argc, argv, 3, "radius", &radius))
         return JS_EXCEPTION;
-    if (!(buf = JS_GetArrayBuffer(ctx, &len, argv[0]))) /* a TypeError if it is not one */
+    if (!(pixbuf = decode(ctx, argv[0], &box, "image.setData")))
         return JS_EXCEPTION;
-
-    loader = gdk_pixbuf_loader_new();
-    g_signal_connect(loader, "size-prepared", G_CALLBACK(on_size_prepared), &box);
-    ok = gdk_pixbuf_loader_write(loader, buf, len, &err);
-    /* Always close the loader. Only the first error is of interest. */
-    ok = gdk_pixbuf_loader_close(loader, ok ? &err : NULL) && ok;
-    if (ok && (pixbuf = gdk_pixbuf_loader_get_pixbuf(loader)))
-        g_object_ref(pixbuf);
-    g_object_unref(loader);
-    if (!pixbuf) {
-        result = JS_ThrowTypeError(ctx, "image.setData: %s", err ? err->message : "no image in the data");
-        g_clear_error(&err);
-        return result;
-    }
 
     if (radius) {
         GdkPixbuf *rgba = gdk_pixbuf_add_alpha(pixbuf, FALSE, 0, 0, 0);
