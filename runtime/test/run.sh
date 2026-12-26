@@ -27,7 +27,9 @@ pgrep -f 'server/wsserver.py 8445' >/dev/null || { PYTHONPATH=test/server python
 export MR_CA_BUNDLE="$CERT"
 
 if [ "$TARGET" = diablo ]; then
-  HOST_RUN="qemu-arm -L /work/sysroot-diablo -E LD_LIBRARY_PATH=/work/out/opt/n810-modern/lib $PWD/$HOST"
+  # The sysroot has the image decoders but not the list that gtk makes at its
+  # install, so the tests bring the list of the tablet.
+  HOST_RUN="qemu-arm -L /work/sysroot-diablo -E GDK_PIXBUF_MODULE_FILE=$PWD/test/gdk-pixbuf.loaders -E LD_LIBRARY_PATH=/work/out/opt/n810-modern/lib $PWD/$HOST"
 else
   HOST_RUN="$PWD/$HOST"
 fi

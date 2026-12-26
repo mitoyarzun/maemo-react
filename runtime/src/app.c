@@ -92,14 +92,16 @@ static JSValue js_open_url(JSContext *ctx, JSValueConst this_val, int argc, JSVa
         GError *err = NULL;
 #ifdef MR_HILDON
         gchar *text = g_strconcat("string:", url, NULL);
-        gchar *cmd[] = { "dbus-send", "--type=method_call", "--dest=com.nokia.osso_browser",
+        /* --print-reply: dbus-send waits, so D-Bus can start a closed browser
+           and still deliver the call. */
+        gchar *cmd[] = { "dbus-send", "--print-reply", "--type=method_call", "--dest=com.nokia.osso_browser",
                          "/com/nokia/osso_browser/request", "com.nokia.osso_browser.open_new_window",
                          text, NULL };
 #else
         gchar *text = g_strdup(url);
         gchar *cmd[] = { "xdg-open", text, NULL };
 #endif
-        started = g_spawn_async(NULL, cmd, NULL, G_SPAWN_SEARCH_PATH, NULL, NULL, NULL, &err);
+        started = g_spawn_async(NULL, cmd, NULL, G_SPAWN_SEARCH_PATH | G_SPAWN_STDOUT_TO_DEV_NULL, NULL, NULL, NULL, &err);
         if (!started) {
             fprintf(stderr, "openUrl: %s\n", err->message);
             g_error_free(err);

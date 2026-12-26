@@ -95,6 +95,9 @@ int main(int argc, char **argv)
                         "Set DISPLAY=:0, or start the application on the tablet.\n");
         return 1;
     }
+    /* HildonWindow shows "<application name> - <title>". The name would be
+       maemo-react-host, so show the title only. */
+    g_set_application_name("");
     if (mr_test_mode) {
         /* In tests, a GTK critical warning is a failure. */
         g_log_set_always_fatal(G_LOG_LEVEL_CRITICAL);
