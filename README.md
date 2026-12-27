@@ -10,8 +10,8 @@ browser.
 
 In the Application manager, add the web address **http://maemo.72.cl**
 ([steps](https://github.com/mitoyarzun/n810-modern#install)). An application
-made with maemo-react, such as Tocata, a music remote, then brings the runtime
-with it. Tocata's sign-in tool is not public yet.
+made with maemo-react, such as [Tocata](https://github.com/mitoyarzun/tocata), a
+music remote, then brings the runtime with it.
 
 To install only the runtime, as root in a terminal:
 
