@@ -23,6 +23,9 @@ apt-get install maemo-react-runtime
 
 The address is plain HTTP, and the packages have no signature.
 
+With an AI agent, point it at this repository: [AGENTS.md](AGENTS.md) has the
+steps to make an application and see it without a tablet.
+
 ## Make an application
 
 You need Node.js 22 and a checkout of this repository. The packages are not on

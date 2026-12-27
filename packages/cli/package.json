@@ -3,7 +3,7 @@
   "version": "0.1.0",
   "type": "module",
   "bin": {
-    "maemo-react": "dist/cli.js"
+    "maemo-react": "bin/maemo-react.js"
   },
   "scripts": {
     "build": "esbuild src/index.ts --bundle --platform=node --format=esm --target=node22 --packages=external --banner:js=\"#!/usr/bin/env node\" --outfile=dist/cli.js --log-level=warning && chmod +x dist/cli.js"

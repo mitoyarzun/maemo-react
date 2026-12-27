@@ -11,6 +11,9 @@
   `tools/mk-diablo-emulator.sh` and `STOCK=1 tools/emulator-gui-build.sh`.
 - Node.js 22 or later on the development computer.
 
+To see an application on a computer you need only Docker and Node.js:
+`devhost/preview.sh <application folder> <out.png>`.
+
 ## Build and test
 
 Add the GTK and Hildon packages to the Diablo sysroot once, then check the
