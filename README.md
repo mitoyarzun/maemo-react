@@ -8,9 +8,11 @@ browser.
 
 ## Install on the tablet
 
-The package repository is **http://maemo.72.cl**. It has the runtime, the TLS
-package that the runtime needs, and Tocata, a music remote made with
-maemo-react.
+The package repository is **http://maemo.72.cl**. It has the runtime, Tocata (a
+music remote made with maemo-react), and SSH, NetSurf, TLS and the kernel from
+[n810-modern](https://github.com/mitoyarzun/n810-modern). The Application
+manager lists Tocata, SSH and NetSurf. `n810-modern-tls-dev` comes only from
+the [GitHub release](https://github.com/mitoyarzun/n810-modern/releases/tag/v1.2).
 
 To install Tocata and all that it needs, open this address in the browser of
 the tablet: `http://maemo.72.cl/tocata.install`
