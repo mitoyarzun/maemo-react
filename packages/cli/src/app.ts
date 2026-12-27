@@ -5,7 +5,7 @@ import { join } from 'node:path';
 export const PREFIX = '/opt/n810-modern';
 export const HOST = `${PREFIX}/bin/maemo-react-host`;
 export const APPS = `${PREFIX}/share/maemo-react/apps`;
-export const RUNTIME_DEPENDS = 'maemo-react-runtime (>= 0.11.0)';
+export const RUNTIME_DEPENDS = 'maemo-react-runtime (>= 0.11.1)';
 
 export interface AppManifest {
   /** The Debian package name: a-z, 0-9, "+", "-" and ".". */
@@ -15,8 +15,10 @@ export interface AppManifest {
   version: string;
   description?: string;
   maintainer?: string;
-  /** A PNG file, relative to the application folder. */
+  /** A PNG file of 64 x 64 pixels, relative to the application folder. */
   icon?: string;
+  /** The same icon with 26 x 26 pixels, for the Application manager and the list of open windows. */
+  icon26?: string;
   deploy?: { host?: string; port?: number; user?: string };
 }
 

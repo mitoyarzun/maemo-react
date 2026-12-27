@@ -100,7 +100,7 @@ describe('create and package', () => {
   test('create makes an application that package turns into a .deb', () => {
     const dir = join(temp(), 'my-app');
     createApp(dir, 'my-app', 'My App');
-    for (const f of ['app.json', 'package.json', 'tsconfig.json', 'src/main.tsx', 'src/App.tsx', 'icon.png']) {
+    for (const f of ['app.json', 'package.json', 'tsconfig.json', 'src/main.tsx', 'src/App.tsx', 'icon.png', 'icon-26.png']) {
       expect(existsSync(join(dir, f))).toBe(true);
     }
     expect(readManifest(dir)).toMatchObject({ id: 'my-app', name: 'My App', version: '0.1.0' });
@@ -115,10 +115,17 @@ describe('create and package', () => {
     expect(desktop).toContain('Exec=/opt/n810-modern/bin/maemo-react-host /opt/n810-modern/share/maemo-react/apps/my-app/app.js');
     expect(existsSync(join(data, 'usr/share/icons/hicolor/64x64/hildon/my-app.png'))).toBe(true);
     const control = untar(gunzipSync(members[1].data));
-    expect(readFileSync(join(control, 'control'), 'utf8')).toContain('Depends: maemo-react-runtime (>= 0.11.0)');
+    expect(readFileSync(join(control, 'control'), 'utf8')).toContain('Depends: maemo-react-runtime (>= 0.11.1)');
     expect(readFileSync(join(control, 'postinst'), 'utf8')).toContain('--compile /opt/n810-modern/share/maemo-react/apps/my-app/app.js');
     expect(readFileSync(join(control, 'postinst'), 'utf8')).toContain('bytecode compile failed for /opt/n810-modern/share/maemo-react/apps/my-app/app.js');
-    expect(existsSync(join(data, 'usr/share/icons/hicolor/26x26/hildon/my-app.png'))).toBe(false);
+    // The icon of the Application manager is the 26 pixel file, in folded base64.
+    const icon26 = readFileSync(join(dir, 'icon-26.png'));
+    expect(readFileSync(join(data, 'usr/share/icons/hicolor/26x26/hildon/my-app.png'))).toEqual(icon26);
+    const field = /^Maemo-Icon-26: *\n((?: .+\n)+)/m.exec(readFileSync(join(control, 'control'), 'utf8'))![1];
+    expect(Buffer.from(field.replace(/\s/g, ''), 'base64')).toEqual(icon26);
+    expect(desktop).toContain('StartupWMClass=my-app');
+    writeFileSync(join(dir, 'icon.png'), icon26);
+    expect(() => packageApp(dir)).toThrow('icon.png must be a PNG file of 64 x 64 pixels');
   });
 
   test('create writes file: dependencies that point at the checkout packages', () => {

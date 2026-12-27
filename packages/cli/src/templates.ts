@@ -5,7 +5,7 @@ export type PackageFolders = Record<'core' | 'widgets' | 'cli' | 'types', string
 
 export function templateFiles(id: string, name: string, pkg: PackageFolders): Record<string, string> {
   return {
-    'app.json': JSON.stringify({ id, name, version: '0.1.0', description: `${name}, made with maemo-react` }, null, 2) + '\n',
+    'app.json': JSON.stringify({ id, name, version: '0.1.0', description: `${name}, made with maemo-react`, icon: 'icon.png', icon26: 'icon-26.png' }, null, 2) + '\n',
     'package.json':
       JSON.stringify(
         {

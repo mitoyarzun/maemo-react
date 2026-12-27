@@ -14,6 +14,8 @@ export function desktopEntry(m: AppManifest): string {
     `Comment=${m.description ?? m.name}`,
     `Exec=${HOST} ${APPS}/${m.id}/app.js`,
     `Icon=${m.id}`,
+    // The runtime gives its windows this class.
+    `StartupWMClass=${m.id}`,
     'Terminal=false',
     'Type=Application',
     '',
@@ -48,12 +50,21 @@ exit 0
 `;
 }
 
+function readIcon(dir: string, path: string, size: number): Buffer {
+  const png = readFileSync(join(dir, path));
+  if (png.toString('latin1', 1, 4) !== 'PNG' || png.readUInt32BE(16) !== size || png.readUInt32BE(20) !== size) {
+    throw new Error(`${path} must be a PNG file of ${size} x ${size} pixels`);
+  }
+  return png;
+}
+
 /** Make dist/<id>_<version>_all.deb. Returns its path. */
 export function packageApp(dir: string): string {
   const m = readManifest(dir);
   const appJs = join(dir, 'dist', 'app.js');
   if (!existsSync(appJs)) throw new Error(`no ${appJs}: run "maemo-react build" first`);
-  const icon = m.icon ? readFileSync(join(dir, m.icon)) : iconPng(64, colorFor(m.id));
+  const icon = m.icon ? readIcon(dir, m.icon, 64) : iconPng(64, colorFor(m.id));
+  const icon26 = m.icon26 ? readIcon(dir, m.icon26, 26) : m.icon ? null : iconPng(26, colorFor(m.id));
   const deb = buildDeb({
     control: [
       ['Package', m.id],
@@ -64,12 +75,15 @@ export function packageApp(dir: string): string {
       ['Priority', 'optional'],
       ['Depends', RUNTIME_DEPENDS],
       ['Description', m.name + (m.description ? '\n' + m.description : '')],
+      // The Application manager shows this icon before the package is installed.
+      ...(icon26 ? [['Maemo-Icon-26', '\n' + icon26.toString('base64').match(/.{1,76}/g)!.join('\n')] as [string, string]] : []),
     ],
     files: [
       { path: `${APPS}/${m.id}/app.js`, data: readFileSync(appJs) },
       { path: `/usr/share/applications/hildon/${m.id}.desktop`, data: Buffer.from(desktopEntry(m)) },
-      // The icon is 64x64. Hildon uses it for every size, so install only that folder.
+      // Hildon scales the 64x64 icon when there is no other.
       { path: `/usr/share/icons/hicolor/64x64/hildon/${m.id}.png`, data: icon },
+      ...(icon26 ? [{ path: `/usr/share/icons/hicolor/26x26/hildon/${m.id}.png`, data: icon26 }] : []),
     ],
     scripts: { postinst: postinst(m.id), postrm: postrm(m.id) },
   });

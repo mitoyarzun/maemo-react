@@ -105,6 +105,10 @@ int main(int argc, char **argv)
     }
 
     mr_app_set_args(argc - first, argv + first);
+    /* The class of the windows. The desktop of the tablet finds the .desktop
+       file with it (StartupWMClass), and so the icon for the open window. */
+    g_set_prgname(mr_app_id());
+    gdk_set_program_class(mr_app_id());
     /* Before the slow start of the JavaScript, so a second tap on the icon
        of the application finds the first copy. */
     if (mr_app_one_copy() && mr_single_instance(mr_app_id())) {

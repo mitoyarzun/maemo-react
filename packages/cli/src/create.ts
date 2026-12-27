@@ -31,4 +31,5 @@ export function createApp(dir: string, id: string, name: string, pkg: PackageFol
     writeFileSync(join(dir, path), text);
   }
   writeFileSync(join(dir, 'icon.png'), iconPng(64, colorFor(id)));
+  writeFileSync(join(dir, 'icon-26.png'), iconPng(26, colorFor(id)));
 }
