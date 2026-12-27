@@ -87,23 +87,52 @@ export const IMAGE_EXT: ElementExt = {
   },
 };
 
+/** After this time without a press, a key is not held: the window can miss a release when it loses the focus. */
+const HELD_MS = 1000;
+
 /**
  * onTopmostChange of a window: true when the window is on top. Hildon has
  * the is-topmost property (notify::is-topmost); a GtkWindow on the desktop
  * host has is-active instead. The handler does not run at mount.
+ *
+ * onKeyPress: the window gets each key before the widget with the focus.
+ * fullscreen: the window covers the whole screen.
  */
 export const WINDOW_EXT: ElementExt = {
-  props: new Set(['onTopmostChange']),
+  props: new Set(['onTopmostChange', 'onKeyPress', 'fullscreen']),
   update(ctx: ExtContext, inst: ExtInstance, prev: Props | null, next: Props) {
-    if (typeof next.onTopmostChange !== 'function' || inst.ext === 'topmost') return;
-    inst.ext = 'topmost'; // connected once; the handler reads the newest prop at each change
     const b = ctx.bridge;
     const h = inst.handle;
-    const prop = ctx.platform === 'hildon' ? 'is-topmost' : 'is-active';
-    b.connect(h, 'notify::' + prop, () => {
-      const fn = inst.props.onTopmostChange;
-      if (inst.muted || typeof fn !== 'function') return;
-      ctx.run(() => fn(b.get(h, prop) === true, inst.target));
-    });
+    const connected = (inst.ext ??= { topmost: false, keys: false }) as { topmost: boolean; keys: boolean };
+    // Connected once; the handlers read the newest prop at each event.
+    if (typeof next.onTopmostChange === 'function' && !connected.topmost) {
+      connected.topmost = true;
+      const prop = ctx.platform === 'hildon' ? 'is-topmost' : 'is-active';
+      b.connect(h, 'notify::' + prop, () => {
+        const fn = inst.props.onTopmostChange;
+        if (inst.muted || typeof fn !== 'function') return;
+        ctx.run(() => fn(b.get(h, prop) === true, inst.target));
+      });
+    }
+    if (typeof next.onKeyPress === 'function' && !connected.keys) {
+      connected.keys = true;
+      // A held key sends more presses, with no release between them.
+      const held = new Map<string, number>();
+      b.connect(h, 'key-press-event', (key) => {
+        const fn = inst.props.onKeyPress;
+        if (inst.muted || typeof fn !== 'function' || typeof key !== 'string') return false;
+        const now = Date.now();
+        const last = held.get(key);
+        held.set(key, now);
+        const repeat = last !== undefined && now - last < HELD_MS;
+        return ctx.run(() => fn({ key, repeat }, inst.target)) === true;
+      });
+      b.connect(h, 'key-release-event', (key) => {
+        if (typeof key === 'string') held.delete(key);
+        return false;
+      });
+    }
+    const fullscreen = next.fullscreen === true;
+    if (fullscreen !== (prev?.fullscreen === true)) b.call(h, 'window.setFullscreen', fullscreen);
   },
 };

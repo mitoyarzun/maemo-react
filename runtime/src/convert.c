@@ -295,6 +295,14 @@ JSValue mr_gvalue_to_js(JSContext *ctx, const GValue *v, int strict)
             g_snprintf(buf, sizeof buf, "#%02x%02x%02x", c->red >> 8, c->green >> 8, c->blue >> 8);
             return JS_NewString(ctx, buf);
         }
+        if (G_VALUE_TYPE(v) == GDK_TYPE_EVENT) {
+            /* A key event is the name of its key, for example "F6" or "Return". */
+            GdkEvent *ev = g_value_get_boxed(v);
+            if (ev && (ev->type == GDK_KEY_PRESS || ev->type == GDK_KEY_RELEASE)) {
+                const gchar *name = gdk_keyval_name(ev->key.keyval);
+                return name ? JS_NewString(ctx, name) : JS_NULL;
+            }
+        }
         break;
     default:
         break;

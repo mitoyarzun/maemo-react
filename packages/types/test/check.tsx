@@ -10,7 +10,7 @@ function App() {
   const [n, setN] = useState(0);
   const [text, setText] = useState('');
   return (
-    <Window title="t" onTopmostChange={(top) => console.log(top)}>
+    <Window title="t" onTopmostChange={(top) => console.log(top)} fullscreen={n > 0} onKeyPress={({ key, repeat }) => key === 'F6' && !repeat}>
       <Box vertical spacing={4} homogeneous>
         <Label wrap expand>
           Count {n}

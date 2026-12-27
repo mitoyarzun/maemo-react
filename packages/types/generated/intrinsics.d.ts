@@ -95,6 +95,21 @@ export interface ImageElementProps {
 export interface WindowElementProps {
   /** The window came on top (true) or went behind another (false). Not called at mount. */
   onTopmostChange?: (topmost: boolean, target: WidgetTarget) => void;
+  /**
+   * A key went down. The window gets it before the widget with the focus;
+   * return true to keep it from that widget. The keys of the N810: F6 is full
+   * screen, F7 and F8 are the zoom keys + and -, and Hildon uses F4 for the menu.
+   */
+  onKeyPress?: (event: KeyPress, target: WidgetTarget) => boolean | void;
+  /** Cover the whole screen, without the title bar and the task bar. */
+  fullscreen?: boolean;
+}
+
+export interface KeyPress {
+  /** The GDK name of the key, for example 'F6', 'Return' or 'a'. */
+  key: string;
+  /** The user holds the key, and this is not its first press. */
+  repeat: boolean;
 }
 
 export interface GtkWidgetProps extends CommonProps {

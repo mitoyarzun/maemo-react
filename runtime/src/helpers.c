@@ -665,6 +665,17 @@ static JSValue h_window_set_menu(JSContext *ctx, GObject *o, int argc, JSValueCo
     return JS_UNDEFINED;
 }
 
+static JSValue h_window_set_fullscreen(JSContext *ctx, GObject *o, int argc, JSValueConst *argv)
+{
+    if (argc < 1 || !JS_IsBool(argv[0]))
+        return JS_ThrowTypeError(ctx, "window.setFullscreen: expected a boolean");
+    if (JS_ToBool(ctx, argv[0]))
+        gtk_window_fullscreen(GTK_WINDOW(o));
+    else
+        gtk_window_unfullscreen(GTK_WINDOW(o));
+    return JS_UNDEFINED;
+}
+
 static JSValue h_window_banner(JSContext *ctx, GObject *o, int argc, JSValueConst *argv)
 {
     const char *text;
@@ -772,6 +783,7 @@ static const struct {
     { "image.setData", gtk_image_get_type, mr_image_set_data, FALSE },
     { "menu.reorder", gtk_menu_get_type, h_menu_reorder, FALSE },
     { "window.setMenu", gtk_window_get_type, h_window_set_menu, FALSE },
+    { "window.setFullscreen", gtk_window_get_type, h_window_set_fullscreen, FALSE },
     { "window.banner", gtk_window_get_type, h_window_banner, FALSE },
     { "object.emit", object_type, h_object_emit, TRUE },
 };

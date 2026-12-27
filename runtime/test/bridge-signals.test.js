@@ -1,6 +1,6 @@
 import { test, assertEqual, assertThrows, run } from './harness.js';
 import { create, set, connect, call, destroy } from 'maemo:gobject';
-import { stats } from 'maemo:debug';
+import { pressKey, stats } from 'maemo:debug';
 
 test('a handler runs when the signal is emitted', () => {
   const b = create('GtkButton');
@@ -82,4 +82,29 @@ test('a handler that destroys its own window', () => {
   assertEqual(ran, true);
 });
 
-await run();
+await test('a key event is the name of the key, and true from the handler stops it', () => {
+  const w = create('GtkWindow');
+  const e = create('GtkEntry');
+  call(w, 'container.add', e);
+  call(e, 'widget.show');
+  call(w, 'widget.show'); // GTK drops a key press for a window that is not on the screen
+  const seen = [];
+  connect(w, 'key-press-event', (key) => { seen.push(key); return key === 'F6'; });
+  connect(w, 'key-release-event', (key) => { seen.push('-' + key); return false; });
+  assertEqual(pressKey(w, 'F6', true), true);
+  pressKey(w, 'F6', false);
+  assertEqual(pressKey(w, 'F7', true), false);
+  assertEqual(seen, ['F6', '-F6', 'F7']);
+  assertThrows(() => pressKey(e, 'F6', true), /expected a GtkWindow/);
+  destroy(w);
+});
+
+test('window.setFullscreen takes a boolean', () => {
+  const w = create('GtkWindow');
+  call(w, 'window.setFullscreen', true);
+  call(w, 'window.setFullscreen', false);
+  assertThrows(() => call(w, 'window.setFullscreen', 1), /expected a boolean/);
+  destroy(w);
+});
+
+run();

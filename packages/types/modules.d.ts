@@ -91,6 +91,8 @@ declare module 'maemo:debug' {
   export function bridgeTime(): number;
   /** Paint all pending changes now, and wait for the X server. */
   export function flushPaint(): void;
+  /** Send a key event to a shown window, as the X server does. down: a press, else a release. Returns true when it was handled. */
+  export function pressKey(window: number, key: string, down: boolean): boolean;
   export function cpu(): { governor: string; kHz: number | null } | null;
   export function gc(): void;
 }

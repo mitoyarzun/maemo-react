@@ -28,6 +28,30 @@ static JSValue js_flush_paint(JSContext *ctx, JSValueConst this_val, int argc, J
     return JS_UNDEFINED;
 }
 
+/* pressKey(window, name, down): send a key event to a shown window, as the X server does. */
+static JSValue js_press_key(JSContext *ctx, JSValueConst this_val, int argc, JSValueConst *argv)
+{
+    GObject *o = argc == 3 ? mr_arg_object(ctx, argv[0]) : NULL;
+    const char *name;
+    GdkEvent *ev;
+    gboolean handled;
+    if (!o)
+        return argc == 3 ? JS_EXCEPTION : JS_ThrowTypeError(ctx, "pressKey: give the window, the key and true or false");
+    if (!GTK_IS_WINDOW(o))
+        return JS_ThrowTypeError(ctx, "pressKey: expected a GtkWindow, got a %s", G_OBJECT_TYPE_NAME(o));
+    if (!(name = JS_ToCString(ctx, argv[1])))
+        return JS_EXCEPTION;
+    if (!GTK_WIDGET_DRAWABLE(o))
+        return JS_FreeCString(ctx, name), JS_ThrowTypeError(ctx, "pressKey: show the window first");
+    ev = gdk_event_new(JS_ToBool(ctx, argv[2]) ? GDK_KEY_PRESS : GDK_KEY_RELEASE);
+    ev->key.window = g_object_ref(GTK_WIDGET(o)->window);
+    ev->key.keyval = gdk_keyval_from_name(name);
+    JS_FreeCString(ctx, name);
+    handled = gtk_widget_event(GTK_WIDGET(o), ev);
+    gdk_event_free(ev);
+    return JS_NewBool(ctx, handled);
+}
+
 static JSValue js_gc(JSContext *ctx, JSValueConst this_val, int argc, JSValueConst *argv)
 {
     JS_RunGC(mr_rt);
@@ -64,6 +88,7 @@ static const JSCFunctionListEntry debug_funcs[] = {
     JS_CFUNC_DEF("bridgeTime", 0, js_bridge_time),
     JS_CFUNC_DEF("flushPaint", 0, js_flush_paint),
     JS_CFUNC_DEF("gc", 0, js_gc),
+    JS_CFUNC_DEF("pressKey", 3, js_press_key),
     JS_CFUNC_DEF("cpu", 0, js_cpu),
 };
 

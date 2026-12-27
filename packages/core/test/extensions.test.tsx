@@ -1,4 +1,4 @@
-import { describe, expect, test } from 'vitest';
+import { describe, expect, test, vi } from 'vitest';
 import { createRenderer } from '../src/renderer.js';
 import { fakeBridge } from './fakeBridge.js';
 
@@ -286,6 +286,52 @@ describe('Window (hildon-window)', () => {
     root.render(<hildon-window onTopmostChange={() => {}} />);
     root.render(<hildon-window onTopmostChange={() => {}} />);
     expect(t.ops.filter((op) => op[0] === 'connect' && op[1] === win && op[2] === 'notify::is-topmost')).toHaveLength(1);
+  });
+
+  test('onKeyPress gets the key and whether it is held, and only true stops the key', () => {
+    vi.useFakeTimers({ now: 0 });
+    try {
+      const t = setup();
+      const seen: unknown[] = [];
+      t.renderer.render(
+        <hildon-window
+          onKeyPress={(e) => {
+            seen.push(e);
+            return e.key === 'F6' ? true : undefined;
+          }}
+        />,
+      );
+      const [win] = t.ofType('HildonWindow');
+      expect(t.emit(win, 'key-press-event', 'F6')).toBe(true);
+      vi.setSystemTime(660);
+      t.emit(win, 'key-press-event', 'F6');
+      expect(t.emit(win, 'key-release-event', 'F6')).toBe(false);
+      t.emit(win, 'key-press-event', 'F6');
+      vi.setSystemTime(5000); // the release got lost
+      t.emit(win, 'key-press-event', 'F6');
+      expect(t.emit(win, 'key-press-event', 'a')).toBe(false);
+      expect(seen).toEqual([
+        { key: 'F6', repeat: false },
+        { key: 'F6', repeat: true },
+        { key: 'F6', repeat: false },
+        { key: 'F6', repeat: false },
+        { key: 'a', repeat: false },
+      ]);
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  test('fullscreen calls GTK only when it changes', () => {
+    const t = setup();
+    const root = t.renderer.createRoot();
+    const calls = () => t.ops.filter((op) => op[2] === 'window.setFullscreen').map((op) => op[3]);
+    root.render(<hildon-window fullscreen={false} />);
+    expect(calls()).toEqual([]);
+    root.render(<hildon-window fullscreen />);
+    root.render(<hildon-window fullscreen title="t" />);
+    root.render(<hildon-window />);
+    expect(calls()).toEqual([true, false]);
   });
 });
 
