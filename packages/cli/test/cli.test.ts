@@ -118,6 +118,7 @@ describe('create and package', () => {
     expect(readFileSync(join(control, 'control'), 'utf8')).toContain('Depends: maemo-react-runtime (>= 0.11.1)');
     expect(readFileSync(join(control, 'postinst'), 'utf8')).toContain('--compile /opt/n810-modern/share/maemo-react/apps/my-app/app.js');
     expect(readFileSync(join(control, 'postinst'), 'utf8')).toContain('bytecode compile failed for /opt/n810-modern/share/maemo-react/apps/my-app/app.js');
+    expect(readFileSync(join(control, 'postinst'), 'utf8')).toMatch(/gtk-update-icon-cache[^]*\ntouch \/usr\/share\/applications\/hildon\/my-app\.desktop/);
     // The icon of the Application manager is the 26 pixel file, in folded base64.
     const icon26 = readFileSync(join(dir, 'icon-26.png'));
     expect(readFileSync(join(data, 'usr/share/icons/hicolor/26x26/hildon/my-app.png'))).toEqual(icon26);

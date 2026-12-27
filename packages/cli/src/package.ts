@@ -32,6 +32,9 @@ ${HOST} --compile ${APPS}/${id}/app.js || \
 	echo "maemo-react: bytecode compile failed for ${APPS}/${id}/app.js; the application starts slower" >&2
 [ -x /usr/bin/gtk-update-icon-cache ] && \\
 	/usr/bin/gtk-update-icon-cache -f /usr/share/icons/hicolor >/dev/null 2>&1 || true
+# The desktop can read the .desktop file before the icon is in the cache, and
+# then show a general icon. A new date makes it read the file again.
+touch /usr/share/applications/hildon/${id}.desktop || true
 exit 0
 `;
 }
