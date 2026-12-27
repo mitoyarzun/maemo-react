@@ -47,6 +47,12 @@ declare module 'maemo:http' {
     body?: ArrayBuffer | null;
     timeoutMs?: number;
     followRedirects?: boolean;
+    /**
+     * A secret of 8 to 256 bytes that the server knows too. TLS then uses it in
+     * place of a certificate, and never follows a redirect. For a computer in
+     * the home network: a tls.createServer with pskCallback in Node.
+     */
+    psk?: string;
   }
   export type HttpEvent =
     | { type: 'headers'; status: number; statusText: string; url: string; redirected: boolean; headers: Array<[string, string]> }

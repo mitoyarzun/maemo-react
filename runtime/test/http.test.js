@@ -58,7 +58,7 @@ test('another method with a body', async () => {
 
 test('the default User-Agent, and one from the caller', async () => {
   let r = await go({ url: BASE + '/echo' });
-  assertEqual(JSON.parse(text(r)).headers['user-agent'], 'maemo-react/0.10.0');
+  assertEqual(JSON.parse(text(r)).headers['user-agent'], 'maemo-react/0.11.0');
   r = await go({ url: BASE + '/echo', headers: [['User-Agent', 'mine']] });
   assertEqual(JSON.parse(text(r)).headers['user-agent'], 'mine');
 });
@@ -177,6 +177,28 @@ test('a request started inside a headers handler reaches end', async () => {
 test('bad arguments', () => {
   assertThrows(() => request({ url: BASE }, null), /TypeError/);
   assertThrows(() => request({ url: BASE, body: 'not a buffer' }, () => {}), /TypeError/);
+});
+
+const PSK_BASE = 'https://127.0.0.1:8446/';
+
+test('psk: the shared secret takes the place of a certificate', async () => {
+  const r = await go({ url: PSK_BASE, psk: 'test-secret' });
+  assertEqual([r.last.type, r.head && r.head.status], ['end', 200]);
+  assert(text(r).includes('ECDHE-PSK-CHACHA20-POLY1305'), text(r));
+});
+
+test('psk: another secret, a server with a certificate and a request without psk all fail', async () => {
+  for (const opts of [{ url: PSK_BASE, psk: 'test-secres' }, { url: BASE + '/json', psk: 'test-secret' }, { url: PSK_BASE }]) {
+    const r = await go(opts);
+    assertEqual([r.types, typeof r.last.message], [['error'], 'string'], opts.url);
+  }
+  // The connections of the other requests still work.
+  assertEqual((await go({ url: BASE + '/json' })).head.status, 200);
+});
+
+test('psk: errors in the options', () => {
+  assertThrows(() => request({ url: 'http://127.0.0.1/', psk: 'test-secret' }, () => {}), /psk needs an https URL/);
+  assertThrows(() => request({ url: PSK_BASE, psk: 'short' }, () => {}), /8 to 256 bytes/);
 });
 
 await run();

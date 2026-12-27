@@ -24,6 +24,9 @@ pgrep -f 'server/server.py 8443' >/dev/null || { python3 test/server/server.py 8
 # The WebSocket test servers: wss on 8444, ws on 8445.
 pgrep -f 'server/wsserver.py 8444' >/dev/null || { PYTHONPATH=test/server python3 test/server/wsserver.py 8444 "$CERT" "$KEY" >/tmp/mr-test-wsserver.log 2>&1 & sleep 1; }
 pgrep -f 'server/wsserver.py 8445' >/dev/null || { PYTHONPATH=test/server python3 test/server/wsserver.py 8445 >/tmp/mr-test-wsserver-plain.log 2>&1 & sleep 1; }
+# HTTPS with the pre-shared key "test-secret" and no certificate.
+PSK=$(printf test-secret | od -An -tx1 | tr -d ' \n')
+pgrep -f 's_server -accept 8446' >/dev/null || { openssl s_server -accept 8446 -www -nocert -tls1_2 -cipher ECDHE-PSK-CHACHA20-POLY1305 -psk_identity maemo-react -psk "$PSK" >/tmp/mr-test-psk.log 2>&1 & sleep 1; }
 export MR_CA_BUNDLE="$CERT"
 
 if [ "$TARGET" = diablo ]; then

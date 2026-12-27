@@ -16,13 +16,13 @@ ifeq ($(TARGET),diablo)
 PKGS        += hildon-1
 DEFS        := -DMR_HILDON
 CURL_CFLAGS := -I/work/out/opt/n810-modern/include
-CURL_LIBS   := -L/work/out/opt/n810-modern/lib -lcurl \
+CURL_LIBS   := -L/work/out/opt/n810-modern/lib -lcurl -lssl -lcrypto \
                -Wl,-rpath-link,/work/out/opt/n810-modern/lib \
                -Wl,-rpath-link,/work/sysroot-diablo/usr/lib
 else
 DEFS        :=
-CURL_CFLAGS := $(shell pkg-config --cflags libcurl)
-CURL_LIBS   := $(shell pkg-config --libs libcurl)
+CURL_CFLAGS := $(shell pkg-config --cflags libcurl libssl)
+CURL_LIBS   := $(shell pkg-config --libs libcurl libssl libcrypto)
 endif
 GTK_CFLAGS := $(shell pkg-config --cflags $(PKGS))
 GTK_LIBS   := $(shell pkg-config --libs $(PKGS))

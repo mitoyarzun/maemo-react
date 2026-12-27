@@ -4,6 +4,7 @@
 #include <stdlib.h>
 #include <string.h>
 #include <curl/curl.h>
+#include <openssl/ssl.h>
 #include "mr.h"
 
 typedef struct {
@@ -20,6 +21,7 @@ typedef struct {
     GQueue *pending;   /* events for JavaScript, as JSValue pointers */
     guint flush_source;
     char error[CURL_ERROR_SIZE];
+    gchar *psk;        /* the shared secret, or NULL */
 } Req;
 
 static GHashTable *requests; /* id -> Req */
@@ -61,6 +63,9 @@ static void req_free(Req *r)
     g_ptr_array_free(r->values, TRUE);
     g_free(r->status_text);
     JS_FreeValue(mr_ctx, r->cb);
+    if (r->psk)
+        OPENSSL_cleanse(r->psk, strlen(r->psk));
+    g_free(r->psk);
     g_free(r);
 }
 
@@ -317,6 +322,70 @@ static int set_method_and_body(JSContext *ctx, Req *r, JSValueConst opts)
     return rc;
 }
 
+#define MAX_PSK 256
+
+/* A request with a pre-shared key (RFC 4279 and 5489): TLS where both sides
+   prove that they know a secret, in place of a certificate. For a computer in
+   the home network, which cannot have a certificate. */
+static int psk_index(void)
+{
+    static int index = -1;
+    if (index < 0)
+        index = SSL_CTX_get_ex_new_index(0, NULL, NULL, NULL, NULL);
+    return index;
+}
+
+static unsigned int on_psk(SSL *ssl, const char *hint, char *identity, unsigned int identity_max,
+                           unsigned char *key, unsigned int key_max)
+{
+    Req *r = SSL_CTX_get_ex_data(SSL_get_SSL_CTX(ssl), psk_index());
+    size_t len = r && r->psk ? strlen(r->psk) : 0;
+    if (!len || len > key_max || g_strlcpy(identity, "maemo-react", identity_max) >= identity_max)
+        return 0; /* the handshake fails */
+    memcpy(key, r->psk, len);
+    return len;
+}
+
+/* Only cipher suites with a pre-shared key: a server without the secret
+   cannot finish the handshake. The key exchange is ephemeral, so a recording
+   of the connection gives nothing to a person who learns the secret later. */
+static CURLcode on_ssl_ctx(CURL *easy, void *ctx, void *data)
+{
+    if (!SSL_CTX_set_min_proto_version(ctx, TLS1_2_VERSION) || !SSL_CTX_set_max_proto_version(ctx, TLS1_2_VERSION)
+        || !SSL_CTX_set_cipher_list(ctx, "ECDHE-PSK-CHACHA20-POLY1305") || !SSL_CTX_set_ex_data(ctx, psk_index(), data))
+        return CURLE_SSL_CIPHER;
+    SSL_CTX_set_psk_client_callback(ctx, on_psk);
+    return CURLE_OK;
+}
+
+static int set_psk(JSContext *ctx, Req *r, const char *url, JSValueConst opts)
+{
+    const char *psk = opt_string(ctx, opts, "psk");
+    if (!psk)
+        return 0;
+    if (strlen(psk) < 8 || strlen(psk) > MAX_PSK || g_ascii_strncasecmp(url, "https://", 8)) {
+        JS_FreeCString(ctx, psk);
+        JS_ThrowTypeError(ctx, "request: psk needs an https URL and 8 to %d bytes", MAX_PSK);
+        return -1;
+    }
+    r->psk = g_strdup(psk);
+    JS_FreeCString(ctx, psk);
+    /* There is no certificate to check: the cipher suite proves the server. */
+    if (curl_easy_setopt(r->easy, CURLOPT_SSL_CTX_FUNCTION, on_ssl_ctx) != CURLE_OK) {
+        JS_ThrowTypeError(ctx, "request: this curl cannot use psk");
+        return -1;
+    }
+    curl_easy_setopt(r->easy, CURLOPT_SSL_CTX_DATA, r);
+    curl_easy_setopt(r->easy, CURLOPT_SSL_VERIFYPEER, 0L);
+    curl_easy_setopt(r->easy, CURLOPT_SSL_VERIFYHOST, 0L);
+    /* No other request may use this connection, and this one no other. */
+    curl_easy_setopt(r->easy, CURLOPT_FRESH_CONNECT, 1L);
+    curl_easy_setopt(r->easy, CURLOPT_FORBID_REUSE, 1L);
+    curl_easy_setopt(r->easy, CURLOPT_SSL_SESSIONID_CACHE, 0L);
+    curl_easy_setopt(r->easy, CURLOPT_NOPROXY, "*");
+    return 0;
+}
+
 static JSValue js_request(JSContext *ctx, JSValueConst this_val, int argc, JSValueConst *argv)
 {
     JSValueConst opts = argv[0];
@@ -324,7 +393,7 @@ static JSValue js_request(JSContext *ctx, JSValueConst this_val, int argc, JSVal
     const char *ca = g_getenv("MR_CA_BUNDLE");
     JSValue v;
     double timeout = 0;
-    int follow = 1;
+    int follow = 1, psk_rc;
     Req *r;
     if (!JS_IsObject(opts) || !JS_IsFunction(ctx, argv[1]))
         return JS_ThrowTypeError(ctx, "request(options, onEvent): wrong arguments");
@@ -339,9 +408,10 @@ static JSValue js_request(JSContext *ctx, JSValueConst this_val, int argc, JSVal
     r->names = g_ptr_array_new();
     r->values = g_ptr_array_new();
     curl_easy_setopt(r->easy, CURLOPT_URL, url); /* curl copies strings */
+    psk_rc = set_psk(ctx, r, url, opts);
     JS_FreeCString(ctx, url);
 
-    if (add_headers(ctx, r, opts) < 0 || set_method_and_body(ctx, r, opts) < 0) {
+    if (psk_rc < 0 || add_headers(ctx, r, opts) < 0 || set_method_and_body(ctx, r, opts) < 0) {
         g_hash_table_insert(requests, GINT_TO_POINTER(r->id), r);
         req_free(r);
         return JS_EXCEPTION;
@@ -358,7 +428,7 @@ static JSValue js_request(JSContext *ctx, JSValueConst this_val, int argc, JSVal
     if (timeout > 0)
         curl_easy_setopt(r->easy, CURLOPT_TIMEOUT_MS, (long)timeout);
     curl_easy_setopt(r->easy, CURLOPT_CONNECTTIMEOUT_MS, 30000L);
-    curl_easy_setopt(r->easy, CURLOPT_FOLLOWLOCATION, (long)follow);
+    curl_easy_setopt(r->easy, CURLOPT_FOLLOWLOCATION, (long)(follow && !r->psk));
     curl_easy_setopt(r->easy, CURLOPT_MAXREDIRS, 20L);
     /* JavaScript must not reach file:, ftp: and the like, also by redirect. */
     curl_easy_setopt(r->easy, CURLOPT_PROTOCOLS_STR, "http,https");

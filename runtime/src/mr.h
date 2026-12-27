@@ -7,7 +7,7 @@
 #include <gdk-pixbuf/gdk-pixbuf.h>
 #include "quickjs.h"
 
-#define MR_VERSION "0.10.0"
+#define MR_VERSION "0.11.0"
 #define MR_APPS_DIR "/opt/n810-modern/share/maemo-react/apps"
 
 #ifdef MR_HILDON

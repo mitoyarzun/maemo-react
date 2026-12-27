@@ -59,6 +59,19 @@ The prelude gives `fetch`, `Headers`, `Request`, `Response`, `URL`,
 0600, written during idle time). `packages/types/globals.d.ts` lists the exact
 shape. TLS always checks the certificate against the n810-modern CA store.
 
+## A secure connection to a computer at home
+
+A computer in the home network cannot have a certificate that the tablet
+trusts. `request` from `maemo:http` can use a shared secret in its place:
+
+```ts
+request({ url: 'https://192.168.1.20:8001/', psk: secret }, onEvent);
+```
+
+This is TLS 1.2 with ECDHE-PSK-CHACHA20-POLY1305 and the identity
+`maemo-react`. A server that does not know the secret cannot finish the
+handshake. Make the secret random, and long enough: 8 to 256 bytes.
+
 ## Styles
 
 An application has the theme of the tablet. To change it, call `addStyle` from
