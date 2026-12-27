@@ -79,6 +79,12 @@ const [full, setFull] = useState(false);
 Return `true` to keep the key from that widget. On the N810, F6 is the full
 screen key, and F7 and F8 are the zoom keys. Hildon uses F4 for the menu.
 
+## One copy
+
+A second start of an installed application shows the window of the copy that
+already runs, also when it was minimized. A start with arguments, or of a file
+that is not installed, always makes a new copy.
+
 ## Web globals
 
 The prelude gives `fetch`, `Headers`, `Request`, `Response`, `URL`,
@@ -127,7 +133,7 @@ checkout, so the checkout must stay where it is. `create` stops with an error
 when it does not find the packages.
 
 The tablet needs `maemo-react-runtime` once:
-`npx maemo-react deploy <path>/maemo-react-runtime_0.9.0_armel.deb --host <tablet address>`.
+`npx maemo-react deploy <path>/maemo-react-runtime_0.10.0_armel.deb --host <tablet address>`.
 Deploy uses SSH on port 2222 and `sudo gainroot`, so the tablet must be in
 R&D mode. The application appears in the Extras menu.
 

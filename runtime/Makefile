@@ -54,7 +54,7 @@ $(BUILD)/obj/%.o: src/%.c src/mr.h
 
 $(HOST): $(OBJ) $(QJS_OBJ)
 	@mkdir -p $(@D)
-	$(CC) $(LDFLAGS) -o $@ $^ $(GTK_LIBS) $(CURL_LIBS) -lm -ldl -lpthread -lrt
+	$(CC) $(LDFLAGS) -o $@ $^ $(GTK_LIBS) -lX11 $(CURL_LIBS) -lm -ldl -lpthread -lrt
 ifeq ($(TARGET),diablo)
 	./check-glibc.sh $@
 endif

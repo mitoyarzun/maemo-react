@@ -104,6 +104,14 @@ int main(int argc, char **argv)
         g_timeout_add(120000, test_timeout, NULL);
     }
 
+    mr_app_set_args(argc - first, argv + first);
+    /* Before the slow start of the JavaScript, so a second tap on the icon
+       of the application finds the first copy. */
+    if (mr_app_one_copy() && mr_single_instance(mr_app_id())) {
+        fprintf(stderr, "maemo-react-host: %s runs already. It shows its window now.\n", mr_app_id());
+        return 0;
+    }
+
     mr_rt = JS_NewRuntime();
     /* The same setting as --compile, so the caches are the same. */
     JS_SetStripInfo(mr_rt, JS_STRIP_SOURCE);
@@ -113,7 +121,6 @@ int main(int argc, char **argv)
     mr_console_init(mr_ctx);
     mr_timers_init(mr_ctx);
     register_modules();
-    mr_app_set_args(argc - first, argv + first);
 
     {
         gchar *prelude = prelude_path();

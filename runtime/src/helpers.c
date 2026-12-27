@@ -112,6 +112,7 @@ static JSValue h_button_clicked(JSContext *ctx, GObject *o, int argc, JSValueCon
 
 static JSValue h_register_program(JSContext *ctx, GObject *o, int argc, JSValueConst *argv)
 {
+    mr_single_add_window(GTK_WINDOW(o));
 #ifdef MR_HILDON
     if (HILDON_IS_WINDOW(o))
         hildon_program_add_window(hildon_program_get_instance(), HILDON_WINDOW(o));

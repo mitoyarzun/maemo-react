@@ -60,6 +60,24 @@ const char *mr_app_id(void)
     return id = base;
 }
 
+/* An installed application, or one with MR_APP_ID, has only one copy. Not a
+   module file in development, and not a start with arguments: the menu of the
+   tablet gives none, and a copy with --demo is for a test. */
+gboolean mr_app_one_copy(void)
+{
+    const char *env = g_getenv("MR_APP_ID");
+    char *real;
+    gboolean one;
+    if (app_argc != 1)
+        return FALSE;
+    if (env && id_is_valid(env))
+        return TRUE;
+    real = realpath(app_argv[0], NULL);
+    one = real && g_str_has_prefix(real, MR_APPS_DIR "/");
+    free(real);
+    return one;
+}
+
 /* $MR_DATA_DIR/<id>, else <home>/.maemo-react/<id> (spec section 7). Free it. */
 gchar *mr_app_data_dir(void)
 {

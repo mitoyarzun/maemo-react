@@ -7,7 +7,7 @@
 #include <gdk-pixbuf/gdk-pixbuf.h>
 #include "quickjs.h"
 
-#define MR_VERSION "0.9.0"
+#define MR_VERSION "0.10.0"
 #define MR_APPS_DIR "/opt/n810-modern/share/maemo-react/apps"
 
 #ifdef MR_HILDON
@@ -51,6 +51,7 @@ int mr_bc_write(const char *js_path, const uint8_t *buf, size_t len);
 void mr_app_set_args(int argc, char **argv);
 JSModuleDef *mr_init_app(JSContext *ctx, const char *name);
 const char *mr_app_id(void);
+gboolean mr_app_one_copy(void);
 gchar *mr_app_data_dir(void);
 
 /* gtype.c */
@@ -81,6 +82,11 @@ JSValue mr_call_helper(JSContext *ctx, GObject *o, const char *name, int argc, J
 /* Decode an image file; NULL and an exception for bad data. The caller owns it. */
 GdkPixbuf *mr_decode_image(JSContext *ctx, JSValueConst data, const char *helper);
 JSValue mr_image_set_data(JSContext *ctx, GObject *o, int argc, JSValueConst *argv);
+
+/* single.c */
+typedef struct _GtkWindow GtkWindow;
+void mr_single_add_window(GtkWindow *window);
+gboolean mr_single_instance(const char *id);
 
 /* debug.c */
 JSModuleDef *mr_init_debug(JSContext *ctx, const char *name);
