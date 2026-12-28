@@ -3,6 +3,7 @@
   "name": "Zork I",
   "version": "0.1.0",
   "description": "The 1980 text adventure, in a React window",
+  "maintainer": "Jaime Oyarzun Knittel <mito.oyarzun@gmail.com>",
   "icon": "assets/icon.png",
   "icon26": "assets/icon-26.png"
 }

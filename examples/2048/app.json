@@ -3,6 +3,7 @@
   "name": "2048",
   "version": "0.1.0",
   "description": "Join the numbers and get to the 2048 tile",
+  "maintainer": "Jaime Oyarzun Knittel <mito.oyarzun@gmail.com>",
   "icon": "assets/icon.png",
   "icon26": "assets/icon-26.png"
 }
