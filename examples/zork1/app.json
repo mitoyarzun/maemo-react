@@ -1,0 +1,8 @@
+{
+  "id": "maemo-react-zork1",
+  "name": "Zork I",
+  "version": "0.1.0",
+  "description": "The 1980 text adventure, in a React window",
+  "icon": "assets/icon.png",
+  "icon26": "assets/icon-26.png"
+}
