@@ -16,6 +16,15 @@ test.each(['c3b1', 'c080', 'e282', 'eda080', 'f4908080', 'efbbbf41', 'f09f9880',
   },
 );
 
+test('decode long data like Node, also with a sequence at the edge of a block', () => {
+  for (const pad of [8189, 8190, 8191, 8192]) {
+    const good = Buffer.from('a'.repeat(pad) + '😀€ñ' + 'b'.repeat(9000) + '€');
+    expect(new OurDecoder().decode(good)).toBe(good.toString());
+    const bad = Buffer.concat([good, Buffer.from('e282', 'hex')]);
+    expect(new OurDecoder().decode(bad)).toBe(new TextDecoder().decode(bad));
+  }
+});
+
 test('ignoreBOM keeps the byte order mark', () => {
   expect(new OurDecoder('utf-8', { ignoreBOM: true }).decode(Buffer.from('efbbbf41', 'hex'))).toBe('﻿A');
 });

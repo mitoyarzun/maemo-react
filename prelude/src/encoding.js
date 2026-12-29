@@ -50,6 +50,22 @@ export class TextEncoder {
   }
 }
 
+/**
+ * Decode valid UTF-8 with the native functions of the engine, or return null.
+ * A loop over the bytes takes seconds for 300 KB on the tablet.
+ */
+function decodeFast(bytes) {
+  let out = '';
+  // The limit is for the number of arguments on the stack.
+  for (let i = 0; i < bytes.length; i += 8192) out += String.fromCharCode.apply(null, bytes.subarray(i, i + 8192));
+  try {
+    // Now each character is one byte. A run without ASCII has only whole sequences.
+    return out.replace(/[\x80-\xff]+/g, (run) => decodeURIComponent(escape(run)));
+  } catch {
+    return null;
+  }
+}
+
 export class TextDecoder {
   constructor(label = 'utf-8', options = {}) {
     const l = String(label).trim().toLowerCase();
@@ -67,6 +83,13 @@ export class TextDecoder {
   decode(input, options) {
     if (options && options.stream) throw new TypeError('TextDecoder: stream mode is not supported');
     const bytes = toBytes(input);
+    let out = decodeFast(bytes) ?? this.#decodeSlow(bytes);
+    if (!this.ignoreBOM && out.charCodeAt(0) === 0xfeff) out = out.slice(1);
+    return out;
+  }
+
+  /** For bad data: each bad sequence becomes U+FFFD, or an error when fatal is set. */
+  #decodeSlow(bytes) {
     let out = '';
     let chunk = [];
     let need = 0;
@@ -128,7 +151,6 @@ export class TextDecoder {
     }
     if (need) bad();
     if (chunk.length) out += String.fromCharCode.apply(null, chunk);
-    if (!this.ignoreBOM && out.charCodeAt(0) === 0xfeff) out = out.slice(1);
     return out;
   }
 }

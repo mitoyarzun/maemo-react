@@ -6,7 +6,7 @@ test('console.log prints a line', () => {
 });
 
 test('maemo:app exports the version, the platform and the arguments', () => {
-  assertEqual(version, '0.11.1');
+  assertEqual(version, '0.11.2');
   assert(platform === 'hildon' || platform === 'desktop', platform);
   assert(args[0].endsWith('app.test.js'), args[0]);
 });
