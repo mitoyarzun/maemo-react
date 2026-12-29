@@ -9,7 +9,7 @@
     "typegen:emit": "node typegen/emit.mjs",
     "test": "vitest run",
     "build:cli": "npm run build -w @maemo-react/cli",
-    "typecheck": "tsc -p packages/types/test && tsc -p packages/cli && tsc -p examples/hello && tsc -p examples/bench && tsc -p examples/bench-image && tsc -p examples/widgets && tsc -p examples/ha-remote && tsc -p examples/zork1 && tsc -p examples/2048"
+    "typecheck": "tsc -p packages/types/test && tsc -p packages/cli && tsc -p examples/hello && tsc -p examples/bench && tsc -p examples/bench-image && tsc -p examples/widgets && tsc -p examples/ha-remote && tsc -p examples/zork1 && tsc -p examples/2048 && tsc -p examples/hn"
   },
   "devDependencies": {
     "@types/node": "^24.0.0",

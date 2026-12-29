@@ -42,7 +42,7 @@ application. If the application stops, the script prints its error.
   `devhost/Dockerfile`. The script then uses them.
 - The application has absolute paths to this checkout. Do not move it.
 - Start from `src/App.tsx`. Examples: `examples/hello` (fetch),
-  `examples/widgets` (all components). Components: `packages/widgets/src/index.tsx`.
+  `examples/widgets` (all components), `examples/hn` (lists, an API, saved data). Components: `packages/widgets/src/index.tsx`.
 
 ## Install on a tablet
 

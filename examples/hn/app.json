@@ -1,0 +1,9 @@
+{
+  "id": "maemo-react-hn",
+  "name": "HN Reader",
+  "version": "0.1.0",
+  "description": "Read Hacker News: stories and comments, also offline",
+  "maintainer": "Jaime Oyarzun Knittel <mito.oyarzun@gmail.com>",
+  "icon": "assets/icon.png",
+  "icon26": "assets/icon-26.png"
+}

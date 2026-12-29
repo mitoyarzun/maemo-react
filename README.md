@@ -47,6 +47,7 @@ npm run deploy -- --host <tablet address>
 Examples: [hello](examples/hello) (fetch over HTTPS),
 [widgets](examples/widgets) (the components), [bench](examples/bench) (the
 frame benchmark) and [bench-image](examples/bench-image) (the image benchmark).
+Live data, long lists and nested comments: [hn](examples/hn), a Hacker News reader.
 Games: [zork1](examples/zork1) (the text adventure from 1980) and
 [2048](examples/2048).
 [ha-remote](examples/ha-remote) is a remote for Home Assistant, with a demo mode.
