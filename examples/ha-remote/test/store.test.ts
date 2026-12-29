@@ -56,6 +56,10 @@ function setup(init: Record<string, string> = {}, script: Record<string, unknown
   let now = NOW;
   const store = createStore({
     fetch: f.fetch,
+    pair: async (code) => {
+      if (code !== 'good') throw new Error('not the code');
+      return { server: S, token: 'paired' };
+    },
     WebSocket: FakeSocket as unknown as typeof WebSocket,
     storage: storage as unknown as Storage,
     setTimeout: timers.setTimeout,
@@ -169,6 +173,16 @@ describe('sign-in', () => {
     expect(FakeSocket.all).toHaveLength(0);
   });
 
+  test('a code from the computer signs in; a wrong code shows its message', async () => {
+    const t = setup({}, API());
+    t.store.start();
+    await t.store.signInWithCode('wrong');
+    expect(t.st().signin).toEqual({ server: '', error: 'not the code', busy: false });
+    await t.store.signInWithCode('good');
+    expect(t.st().screen).toBe('main');
+    expect(t.storage.all()).toMatchObject({ 'ha.server': S, 'ha.token': 'paired' });
+  });
+
   test('a bad URL or an empty token shows the message without a request; no answer shows the network error', async () => {
     const t = setup();
     t.store.start();
@@ -223,6 +237,43 @@ describe('live state', () => {
     expect(t.st().pending.size).toBe(0);
     await t.timers.advance(PENDING_MS);
     expect(t.banners).toEqual([]);
+  });
+
+  test('an answer without a new state is not an error: the light already had this brightness', async () => {
+    const t = setup({}, API());
+    await t.signedIn();
+    t.store.toggle('switch.fan');
+    t.socket().serverSend({ id: t.socket().last().id, type: 'result', success: true, result: null });
+    await ticks();
+    await t.timers.advance(PENDING_MS);
+    expect(t.banners).toEqual([]);
+    expect(t.st().pending.size).toBe(0);
+  });
+
+  test('quick taps on + count from the temperature of the last tap', async () => {
+    const t = setup({}, API());
+    await t.signedIn();
+    const [id, e] = [...t.st().entities].find(([, x]) => x.domain === 'climate' && typeof x.attrs.temperature === 'number')!;
+    const from = e.attrs.temperature as number;
+    const step = (e.attrs.target_temp_step as number | undefined) ?? 0.5;
+    const sent = () => t.socket().last().service_data.temperature;
+    t.store.stepTemperature(id, 1);
+    t.store.stepTemperature(id, 1);
+    expect(sent()).toBeCloseTo(from + 2 * step);
+    // Long after a tap, the temperature of Home Assistant counts again.
+    t.setNow(NOW + PENDING_MS);
+    t.store.stepTemperature(id, 1);
+    expect(sent()).toBeCloseTo(from + step);
+  });
+
+  test('another page has no controls of a tile that it does not show', async () => {
+    const t = setup({}, API());
+    await t.signedIn();
+    t.store.tap('switch.fan');
+    expect(t.st().selectedEntity).toBe('switch.fan');
+    expect(t.socket().last()).toMatchObject({ type: 'call_service', service: 'toggle' });
+    t.store.selectPage(t.st().pages[1].key);
+    expect(t.st().selectedEntity).toBeNull();
   });
 
   test('no state change in 5 s shows a banner and clears the pending mark', async () => {

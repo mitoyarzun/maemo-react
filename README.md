@@ -49,6 +49,7 @@ Examples: [hello](examples/hello) (fetch over HTTPS),
 frame benchmark) and [bench-image](examples/bench-image) (the image benchmark).
 Games: [zork1](examples/zork1) (the text adventure from 1980) and
 [2048](examples/2048).
+[ha-remote](examples/ha-remote) is a remote for Home Assistant, with a demo mode.
 
 ## More
 

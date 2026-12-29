@@ -108,7 +108,10 @@ export function stateText(domain: Domain, state: string, attrs: Record<string, u
     }
     case 'climate': {
       const t = attrs.temperature;
-      return (typeof t === 'number' ? t.toFixed(1) + ' °C ' : '') + cap(state);
+      const { target_temp_low: low, target_temp_high: high } = attrs;
+      const unit = ' ' + (str(attrs.temperature_unit) ?? '°C') + ' ';
+      if (typeof t === 'number') return t.toFixed(1) + unit + cap(state);
+      return (typeof low === 'number' && typeof high === 'number' ? low + ' to ' + high + unit : '') + cap(state);
     }
     case 'cover': {
       const p = attrs.current_position;

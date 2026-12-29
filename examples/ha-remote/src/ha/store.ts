@@ -6,6 +6,7 @@ import { brightnessCall, coverCall, modeCall, positionCall, temperatureCall, tog
 import { TOKEN_REJECTED, checkToken, clearToken, messageOf, normalizeServer, normalizeToken, readCredentials, saveCredentials, socketUrl } from './auth.js';
 import { HaError, createConnection, type Connection, type ConnectionEvent } from './connection.js';
 import { FAVORITES, OTHER, applyStates, emptyRegistries, makeRow, pageKeysOf, pageName, parseAreas, parseDevices, parseDisplay, placeAgain, sortRows, type Registries } from './model.js';
+import type { PairedSignIn } from './pair.js';
 import type { Area, Entity, Page, PageRow, Row, ServiceCall, StatesEvent } from './types.js';
 
 /** A service call with no new state in this time shows a banner (HA spec section 3). */
@@ -17,7 +18,8 @@ export const SNAPSHOT_EVERY_MS = 10000;
 /** The attributes that the rows and the detail panel use. The snapshot keeps only these. */
 export const SNAPSHOT_ATTRS = [
   'friendly_name', 'brightness', 'supported_color_modes', 'temperature', 'current_temperature', 'hvac_modes',
-  'target_temp_step', 'min_temp', 'max_temp', 'current_position', 'supported_features',
+  'target_temp_step', 'min_temp', 'max_temp', 'target_temp_low', 'target_temp_high', 'temperature_unit',
+  'current_position', 'supported_features',
 ];
 
 export interface StoreDeps {
@@ -28,6 +30,8 @@ export interface StoreDeps {
   clearTimeout: (id: number) => void;
   now: () => number;
   banner: (text: string) => void;
+  /** Get the server and the token from the computer that shows the code. */
+  pair: (code: string) => Promise<PairedSignIn>;
   versions: { app: string; runtime: string };
 }
 
@@ -45,6 +49,8 @@ export interface State {
   screen: Screen;
   signin: SignInState;
   status: Status;
+  /** The states come from the server now, so the tiles work. */
+  live: boolean;
   lastUpdate: number | null;
   haVersion: string | null;
   pages: Page[];
@@ -64,12 +70,16 @@ export interface Store {
   start(): void;
   /** Check the token with GET /api/; keep it and connect when Home Assistant accepts it. */
   signIn(server: string, token: string): Promise<void>;
+  /** The same, with the short code that tools/sign-in.mjs shows on a computer. */
+  signInWithCode(code: string): Promise<void>;
   /** Delete the token from the storage. The token stays valid on the server until the user deletes it there. */
   signOut(): void;
   reconnect(): void;
   selectPage(key: string | null): void;
   selectEntity(id: string | null): void;
   toggle(id: string): void;
+  /** Toggle it, and show its controls. */
+  tap(id: string): void;
   setBrightness(id: string, pct: number): void;
   stepTemperature(id: string, direction: 1 | -1): void;
   setMode(id: string, mode: string): void;
@@ -124,6 +134,7 @@ export function createStore(deps: StoreDeps): Store {
     screen: 'signin',
     signin: { server: '', error: null, busy: false },
     status: 'offline',
+    live: false,
     lastUpdate: null,
     haVersion: null,
     pages: [],
@@ -151,6 +162,8 @@ export function createStore(deps: StoreDeps): Store {
   const rowPages = new Map<string, string[]>();
   const pageRowsByKey = new Map<string, Row[]>();
   const pendingTimers = new Map<string, number>();
+  /** The last target temperature that a tap asked for: the next quick tap counts from it. */
+  const targets = new Map<string, { temperature: number; at: number }>();
 
   function notify() {
     for (const fn of listeners) fn();
@@ -222,7 +235,7 @@ export function createStore(deps: StoreDeps): Store {
     if (selectedPage === null || !pages.some((p) => p.key === selectedPage)) selectedPage = pages.length ? pages[0].key : null;
     let selectedEntity = state.selectedEntity;
     if (selectedEntity !== null && !entities.has(selectedEntity)) selectedEntity = null;
-    set({ ...extra, entities, pages, pageRows, selectedPage, selectedEntity, pending, favorites });
+    set({ ...extra, live, entities, pages, pageRows, selectedPage, selectedEntity, pending, favorites });
   }
 
   // ---- pending service calls ----
@@ -242,18 +255,23 @@ export function createStore(deps: StoreDeps): Store {
     const pending = new Set(state.pending);
     clearPending(pending, id);
     pending.add(id);
+    let answered = false;
     pendingTimers.set(
       id,
       deps.setTimeout(() => {
         pendingTimers.delete(id);
         const p = new Set(state.pending);
         if (!p.delete(id)) return;
-        deps.banner('Home Assistant did not answer');
+        // A call that changes nothing, such as the same brightness again, gets an answer but no new state.
+        if (!answered) deps.banner('Home Assistant did not answer');
         rebuild(state.entities, [id], false, {}, p);
       }, PENDING_MS),
     );
     rebuild(state.entities, [id], false, {}, pending);
-    c.call({ type: 'call_service', domain: sc.domain, service: sc.service, service_data: sc.service_data, target: sc.target }).catch((e: unknown) => {
+    c.call({ type: 'call_service', domain: sc.domain, service: sc.service, service_data: sc.service_data, target: sc.target }).then(() => {
+      answered = true;
+    }, (e: unknown) => {
+      targets.delete(id);
       const p = new Set(state.pending);
       if (!clearPending(p, id)) return;
       deps.banner(e instanceof HaError && e.code !== 'disconnected' ? e.message : 'Home Assistant did not answer');
@@ -432,7 +450,7 @@ export function createStore(deps: StoreDeps): Store {
         s = normalizeServer(serverInput);
         t = normalizeToken(tokenInput);
       } catch (e) {
-        set({ signin: { ...state.signin, error: messageOf(e) } });
+        set({ signin: { ...state.signin, busy: false, error: messageOf(e) } });
         return;
       }
       server = s;
@@ -446,6 +464,18 @@ export function createStore(deps: StoreDeps): Store {
       signedIn(t);
     },
 
+    async signInWithCode(code) {
+      set({ signin: { ...state.signin, busy: true, error: null } });
+      let paired: PairedSignIn;
+      try {
+        paired = await deps.pair(code);
+      } catch (e) {
+        set({ signin: { ...state.signin, busy: false, error: messageOf(e) } });
+        return;
+      }
+      await store.signIn(paired.server, paired.token);
+    },
+
     signOut: () => leave(null),
 
     reconnect() {
@@ -455,10 +485,12 @@ export function createStore(deps: StoreDeps): Store {
     },
 
     selectPage(key) {
-      set({ selectedPage: key });
+      // The controls belong to a tile of this page.
+      set({ selectedPage: key, selectedEntity: null });
     },
 
     selectEntity(id) {
+      if (id === state.selectedEntity) return;
       set({ selectedEntity: id });
     },
 
@@ -466,13 +498,22 @@ export function createStore(deps: StoreDeps): Store {
       const e = state.entities.get(id);
       if (e) callService(id, toggleCall(e));
     },
+    tap(id) {
+      store.selectEntity(id);
+      store.toggle(id);
+    },
     setBrightness(id, pct) {
       const e = state.entities.get(id);
       if (e) callService(id, brightnessCall(e, pct));
     },
     stepTemperature(id, direction) {
       const e = state.entities.get(id);
-      if (e) callService(id, temperatureCall(e, direction));
+      if (!e) return;
+      const last = targets.get(id);
+      const from = last && deps.now() - last.at < PENDING_MS ? { ...e, attrs: { ...e.attrs, temperature: last.temperature } } : e;
+      const sc = temperatureCall(from, direction);
+      if (sc && live) targets.set(id, { temperature: Number(sc.service_data?.temperature), at: deps.now() });
+      callService(id, sc);
     },
     setMode(id, mode) {
       const e = state.entities.get(id);

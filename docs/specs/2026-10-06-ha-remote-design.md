@@ -1,7 +1,9 @@
 # HA Remote: a Home Assistant client for the N810
 
-Status: draft, 2026-10-06; revised 2026-10-07 (sign-in with a long-lived
-access token). This spec replaces the podcast player as the
+Status: built, 2026-12-29, with two changes: tiles in place of the lists of
+section 2, and a code from a computer as the first way to sign in (the token
+is too long for the tablet's keyboard). See `examples/ha-remote`. Revised
+2026-10-07 (sign-in with a long-lived access token). This spec replaces the podcast player as the
 maemo-react showcase. The parent spec is
 `2026-10-06-maemo-react-design.md`. Section 13 of the parent spec gives the
 new milestone order.
