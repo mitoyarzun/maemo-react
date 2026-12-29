@@ -91,17 +91,19 @@ export class DemoSocket {
       case 'config/entity_registry/list_for_display':
         return result({ entities: [...this.things].map(([ei, t]) => ({ ei, ai: t.area })) });
       case 'subscribe_entities':
-        this.subscription = m.id;
         result(null);
-        return this.answer({ id: m.id, type: 'event', event: { a: Object.fromEntries([...this.things].map(([id, { s, a }]) => [id, { s, a }])) } });
+        this.answer({ id: m.id, type: 'event', event: { a: Object.fromEntries([...this.things].map(([id, { s, a }]) => [id, { s, a }])) } });
+        this.subscription = m.id;
+        return;
       case 'call_service':
         if (m.target) this.act(m.target.entity_id, m.service ?? '', m.service_data ?? {});
         return result(null);
     }
   }
 
+  /** The start gets its answers at once: a wait there only makes it longer. */
   private answer(message: unknown) {
-    setTimeout(() => this.onmessage?.({ data: JSON.stringify(message) }), ANSWER_MS);
+    setTimeout(() => this.onmessage?.({ data: JSON.stringify(message) }), this.subscription === 0 ? 0 : ANSWER_MS);
   }
 
   private change(id: string, s: string, a: Attrs = {}) {

@@ -1,4 +1,4 @@
-import { useEffect, useState, useSyncExternalStore } from 'react';
+import { useState, useSyncExternalStore } from 'react';
 import { quit } from 'maemo:app';
 import { Menu, MenuItem, MenuSeparator, Window } from '@maemo-react/widgets';
 import type { Store } from './ha/store.js';
@@ -9,12 +9,10 @@ import { SignIn } from './ui/SignIn.js';
 /** The full screen button on the top edge of the N810. */
 const FULL_SCREEN_KEY = 'F6';
 
-export function App({ store, title }: { store: Store; title: string }) {
+export function App({ store, title, demo, onDemo, onLeaveDemo }: { store: Store; title: string; demo: boolean; onDemo: () => void; onLeaveDemo: () => void }) {
   const state = useSyncExternalStore(store.subscribe, store.getState);
   const [full, setFull] = useState(false);
   const signedIn = state.screen !== 'signin';
-
-  useEffect(() => store.start(), [store]);
 
   return (
     <Window
@@ -31,12 +29,12 @@ export function App({ store, title }: { store: Store; title: string }) {
         <MenuItem sensitive={signedIn} onActivate={store.reconnect}>Reconnect</MenuItem>
         <MenuItem onActivate={() => setFull(!full)}>{full ? 'Leave full screen' : 'Full screen'}</MenuItem>
         <MenuItem sensitive={signedIn} onActivate={store.showAbout}>About</MenuItem>
-        <MenuItem sensitive={signedIn} onActivate={store.signOut}>Sign out</MenuItem>
+        <MenuItem sensitive={signedIn} onActivate={demo ? onLeaveDemo : store.signOut}>{demo ? 'Leave the demo' : 'Sign out'}</MenuItem>
         <MenuSeparator />
         <MenuItem onActivate={() => quit(0)}>Quit</MenuItem>
       </Menu>
       {state.screen === 'signin' ? (
-        <SignIn signin={state.signin} store={store} />
+        <SignIn signin={state.signin} store={store} onDemo={onDemo} />
       ) : state.screen === 'about' ? (
         <About state={state} store={store} />
       ) : (

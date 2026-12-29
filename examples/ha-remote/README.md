@@ -12,7 +12,8 @@ switches, fans, climate devices and covers, with one page for each area.
 
 ## Try it without Home Assistant
 
-`--demo` shows an invented house and needs no network:
+The button Demo house on the first screen opens an invented house that needs no
+network. On a computer, `--demo` starts there:
 
 ```sh
 npm run build

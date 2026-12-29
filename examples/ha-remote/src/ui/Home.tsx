@@ -52,7 +52,7 @@ export function Home({ state, store }: { state: State; store: Store }) {
       </Box>
       <Box vertical spacing={8} expand fill>
         {rows.length === 0 ? (
-          <Label expand fill>{live ? 'Home Assistant has no lights, switches, fans, climate devices or covers.' : STATUS[state.status]}</Label>
+          <Label expand fill>{live ? 'Home Assistant has no lights, switches, fans, climate devices or covers.' : state.status === 'offline' ? 'Home Assistant does not answer. Trying again...' : STATUS[state.status]}</Label>
         ) : (
           <Box vertical homogeneous spacing={6} expand fill>
             {Array.from({ length: ROWS }, (_, y) => (
@@ -63,7 +63,7 @@ export function Home({ state, store }: { state: State; store: Store }) {
             ))}
           </Box>
         )}
-        <Controls entity={selected} live={live} favorite={selected !== null && state.favorites.includes(selected.id)} store={store} />
+        {rows.length > 0 ? <Controls entity={selected} live={live} favorite={selected !== null && state.favorites.includes(selected.id)} store={store} /> : null}
       </Box>
     </Box>
   );

@@ -10,6 +10,8 @@ import { bold, small } from './text.js';
 
 const HEIGHT = 56;
 const CAPTION_WIDTH = 116;
+/** Small keys, so that the slider beside them is long enough for a finger. */
+const COVER_KEY_WIDTH = 52;
 /** A light has only a slider beside its name. */
 const LIGHT_CAPTION_WIDTH = 170;
 /** More modes than this do not fit beside the temperature: one key then goes to the next mode. */
@@ -89,9 +91,9 @@ function Cover({ entity, store }: { entity: Entity; store: Store }) {
   return (
     <Box spacing={6} expand fill>
       <Caption entity={entity} />
-      {can.open ? <Key height={HEIGHT} onClick={() => store.cover(entity.id, 'open')}>Open</Key> : null}
-      {can.stop ? <Key height={HEIGHT} onClick={() => store.cover(entity.id, 'stop')}>Stop</Key> : null}
-      {can.close ? <Key height={HEIGHT} onClick={() => store.cover(entity.id, 'close')}>Close</Key> : null}
+      {can.open ? <Key width={COVER_KEY_WIDTH} height={HEIGHT} onClick={() => store.cover(entity.id, 'open')}><Image data={ICONS.up.off()} width={32} height={32} /></Key> : null}
+      {can.stop ? <Key width={COVER_KEY_WIDTH} height={HEIGHT} onClick={() => store.cover(entity.id, 'stop')}><Image data={ICONS.stop.off()} width={32} height={32} /></Key> : null}
+      {can.close ? <Key width={COVER_KEY_WIDTH} height={HEIGHT} onClick={() => store.cover(entity.id, 'close')}><Image data={ICONS.down.off()} width={32} height={32} /></Key> : null}
       {can.position && typeof position === 'number' ? (
         <Slider key={entity.id} value={position} onChange={(v) => store.setPosition(entity.id, v)} />
       ) : null}
@@ -102,7 +104,7 @@ function Cover({ entity, store }: { entity: Entity; store: Store }) {
 /** The controls of the thing that was tapped last. */
 export function Controls({ entity, live, favorite, store }: { entity: Entity | null; live: boolean; favorite: boolean; store: Store }) {
   if (entity === null) {
-    return <Label heightRequest={HEIGHT} expand={false} xalign={0} xpad={6}>{live ? 'Tap a tile to switch it.' : 'The last known state. The tiles work again when the connection is back.'}</Label>;
+    return <Label heightRequest={HEIGHT} expand={false} xalign={0} xpad={6}>{live ? 'Tap a tile to switch it.' : 'Offline: this is the last known state.'}</Label>;
   }
   const dims = entity.domain === 'light' && hasBrightness(entity);
   return (
@@ -122,7 +124,7 @@ export function Controls({ entity, live, favorite, store }: { entity: Entity | n
         </Box>
       )}
       <Key width={HEIGHT} height={HEIGHT} on={favorite} onClick={() => store.setFavorite(entity.id, !favorite)}>
-        <Image data={ICONS.star[favorite ? 'on' : 'off']} width={32} height={32} />
+        <Image data={ICONS.star[favorite ? 'on' : 'off']()} width={32} height={32} />
       </Key>
     </Box>
   );
