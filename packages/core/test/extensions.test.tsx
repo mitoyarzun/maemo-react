@@ -51,6 +51,27 @@ describe('Scale (gtk-hscale, gtk-vscale)', () => {
     expect(t.errors).toEqual([]);
   });
 
+  test('a late value-changed for the value that React put back is not a change by the user', () => {
+    const t = setup();
+    const got: number[] = [];
+    // The handler does not take the new value: React puts 40 back.
+    const scale = (n: number) => (
+      <hildon-window>
+        <gtk-hscale value={40} widthRequest={n} onChangeValue={(v) => got.push(v)} />
+      </hildon-window>
+    );
+    const root = t.renderer.render(scale(1));
+    const [s] = t.ofType('GtkHScale');
+    t.drag(s, 90);
+    root.render(scale(2));
+    expect(t.valueOf(s)).toBe(40);
+    // GtkRange with the policy "discontinuous" emits it when the drag ends.
+    t.emit(s, 'value-changed');
+    expect(got).toEqual([90]);
+    t.drag(s, 70);
+    expect(got).toEqual([90, 70]);
+  });
+
   test('onChangeValue runs when GTK changes the value; a controlled set does not echo', () => {
     const t = setup();
     const got: number[] = [];

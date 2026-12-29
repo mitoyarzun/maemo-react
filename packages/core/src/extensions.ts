@@ -5,6 +5,13 @@ type Props = Record<string, unknown>;
 
 const num = (v: unknown, fallback: number) => (typeof v === 'number' ? v : fallback);
 
+/**
+ * The value that React put into each range last. When a drag ends and React
+ * puts the old value back, GTK still emits value-changed after it, with that
+ * old value: this is not a change by the user.
+ */
+const putBack = new WeakMap<ExtInstance, number>();
+
 /** min, max, step, value and onChangeValue of a GtkHScale or a GtkVScale. */
 export const RANGE_EXT: ElementExt = {
   props: new Set(['min', 'max', 'step', 'value', 'onChangeValue']),
@@ -21,7 +28,10 @@ export const RANGE_EXT: ElementExt = {
       b.connect(h, 'value-changed', () => {
         const fn = inst.props.onChangeValue;
         if (inst.muted || typeof fn !== 'function') return;
-        ctx.run(() => fn(b.call(h, 'range.getValue'), inst.target));
+        const now = b.call(h, 'range.getValue') as number;
+        if (putBack.get(inst) === now) return;
+        putBack.delete(inst);
+        ctx.run(() => fn(now, inst.target));
       });
     }
     const rangeChanged = !prev || num(prev.min, 0) !== min || num(prev.max, 100) !== max;
@@ -32,7 +42,10 @@ export const RANGE_EXT: ElementExt = {
     try {
       if (rangeChanged) b.call(h, 'range.setRange', min, max);
       if (stepChanged) b.call(h, 'range.setIncrements', step, step * 10);
-      if (value !== null && b.call(h, 'range.getValue') !== value) b.call(h, 'range.setValue', value);
+      if (value !== null) {
+        if (b.call(h, 'range.getValue') !== value) b.call(h, 'range.setValue', value);
+        putBack.set(inst, value);
+      }
     } finally {
       inst.muted = was;
     }
