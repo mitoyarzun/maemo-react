@@ -2,7 +2,7 @@
 
 Write React applications for the Nokia N800 and N810 with Maemo 4.1 (Diablo).
 React runs in QuickJS and draws native GTK 2 and Hildon widgets. There is no
-browser.
+browser required.
 
 ![The component gallery: a label, buttons, a text field, a drop-down list, a slider, an image and lists](docs/gallery.png)
 
