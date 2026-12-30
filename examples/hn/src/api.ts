@@ -6,7 +6,8 @@ import type { Comment, Story, Tab, Thread } from './types.js';
 
 const OFFICIAL = 'https://hacker-news.firebaseio.com/v0';
 const ALGOLIA = 'https://hn.algolia.com/api/v1';
-const TIMEOUT_MS = 30_000;
+/** Algolia can need more than 20 seconds for a story with many comments. */
+const TIMEOUT_MS = 60_000;
 
 export interface Api {
   ids(tab: Tab): Promise<number[]>;

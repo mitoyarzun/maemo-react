@@ -31,18 +31,17 @@ Y Combinator or Algolia.
 
 ## On a real N810
 
-Measured on 2026-12-29 with version 0.1.0 before its release, over Wi-Fi and with
-simulated keys. The largest story had 689 comments.
+Measured on 2026-12-30 with version 0.1.0 and runtime 0.11.2, over Wi-Fi and with
+simulated keys, in two or three runs:
 
 | | |
 |---|---|
-| Start with saved stories, until they show | 2.7 s |
-| A new list from the network | 4.8 to 5.1 s |
-| A story with about 50 comments, first time | 3.4 and 4.5 s |
-| The largest story, first time | 26 s |
-| The largest story, saved | 0.25 to 0.34 s |
-| The next page of comments, all 15 drawn | 1.2 s |
-| Peak memory | 12 to 17 MB |
+| A new list from the network | 3.5 to 4.6 s |
+| A story with 50 comments, first time | 2.7 and 3.2 s |
+| A story with 797 comments, first time | 4.3 and 4.6 s |
+| The same story, saved | 0.4 to 0.5 s |
+| Peak memory | 14 to 17 MB |
 
-After these measurements, the comments of a page appear in steps, and runtime
-0.11.2 decodes text faster. The new times are not measured on a tablet yet.
+The first time also depends on Algolia: its server sometimes needs 10 to 20 s for a
+story with many comments. Version 0.1.1 shows the first comments of a page sooner.
+It is not measured on a tablet yet.

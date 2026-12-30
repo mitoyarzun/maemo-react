@@ -62,14 +62,25 @@ export function Story({ store, open, full, keys }: { store: Store; open: OpenSto
   const at = Math.min(page, last);
   const shown = rows.slice(at * PAGE, (at + 1) * PAGE);
 
-  // A page takes more than a second on the tablet. In steps, the first comments
-  // show at once, and the keys work before the last ones are there.
+  // A page takes more than a second on the tablet. So the first comments show at
+  // once, and the others follow in steps after that paint. A timer alone is too
+  // early: GTK paints only when no timer is due, so all the steps came first.
   const [drawn, setDrawn] = useState({ at, value, n: STEP });
   const n = drawn.at === at && drawn.value === value ? drawn.n : STEP;
+  const timer = useRef<number | null>(null);
+  const drawMore = () => {
+    // One paint can bring more than one event.
+    timer.current ??= setTimeout(() => {
+      timer.current = null;
+      setDrawn({ at, value, n: n + STEP });
+    }, STEP_MS);
+  };
   useEffect(() => {
-    if (n >= PAGE) return undefined;
-    const timer = setTimeout(() => setDrawn({ at, value, n: n + STEP }), STEP_MS);
-    return () => clearTimeout(timer);
+    if (n > STEP && n < PAGE) drawMore();
+    return () => {
+      if (timer.current !== null) clearTimeout(timer.current);
+      timer.current = null;
+    };
   }, [at, value, n]);
 
   // It never changes, so a tap draws only the comment under the finger.
@@ -147,7 +158,7 @@ export function Story({ store, open, full, keys }: { store: Store; open: OpenSto
       </Box>
       {/* A new page has a new key, so it starts at its top. */}
       <ScrolledWindow key={at} ref={scroller} hscrollbarPolicy="never" vscrollbarPolicy="always" expand fill>
-        <Box vertical spacing={8}>
+        <Box vertical spacing={8} onExposeEvent={n === STEP && shown.length > STEP ? drawMore : undefined}>
           {at === 0 ? (
             <Box vertical spacing={6} expand={false}>
               <Label name="title" wrap xalign={0} widthRequest={width} expand={false}>
