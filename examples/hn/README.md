@@ -11,8 +11,8 @@ you opened stay on the tablet, so they are also there without a network.
 | Left, Right | Right opens it | the page before, the next page |
 | Escape or Backspace | | back to the list |
 
-The full screen key works. Drag the list or the comments to scroll. A tap on the name above a comment hides the comment
-and its answers.
+The full screen key works. Drag the list or the comments to scroll. A tap on the
+name above a comment hides the comment and its answers.
 
 - `src/api.ts` uses two public APIs, without a key. The
   [official one](https://github.com/HackerNews/API) has the order, but needs one
@@ -43,5 +43,9 @@ simulated keys, in two or three runs. The tablet ran a test kernel, not Nokia's:
 | Peak memory | 14 to 17 MB |
 
 The first time also depends on Algolia: its server sometimes needs 10 to 20 s for a
-story with many comments. Version 0.1.1 shows the first comments of a page sooner.
-It is not measured on a tablet yet.
+story with many comments. Version 0.1.1 shows the first
+comments of a page before the others; in a new story that made no clear difference:
+573 ms to the first drawing (median of 12 pages), 607 ms before.
+
+With version 0.1.2 and runtime 0.12.0, one step of a simulated drag takes 68 to
+112 ms (medians for steps of 20 to 120 pixels), so 9 to 15 steps per second.
