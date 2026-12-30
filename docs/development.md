@@ -24,6 +24,7 @@ devhost/run.sh 'cd /work && MANIFEST=/repo/devhost/sysroot-gtk.manifest /n810/to
 devhost/run.sh devhost/check-env.sh        # the environment is ready
 npm ci                                      # not npm install: npm bug #4828 drops native bindings from the lock
 npm run build:prelude
+npm run build:test-bundles                  # without it, run.sh leaves out the React tests silently
 devhost/run.sh 'runtime/build.sh desktop && runtime/build.sh diablo'
 npm test                                    # JavaScript tests (Node)
 devhost/run.sh 'runtime/test/run.sh desktop && runtime/test/run.sh diablo'

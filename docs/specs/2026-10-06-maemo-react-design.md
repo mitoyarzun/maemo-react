@@ -1,14 +1,22 @@
 # maemo-react: design
 
-Date: 2026-10-06. Status: draft for review.
+Date: 2026-10-06. This is the design from before the code. Status on 2026-12-30:
+
+- Built: the runtime, the bridge, the renderer, `fetch`, `WebSocket`,
+  `localStorage`, HA Remote, and the commands `create`, `build`, `package` and
+  `deploy`. The [README](../../README.md) lists the components.
+- Not built: `TextView`, `ProgressBar`, `Toolbar`, `Note`, `FileChooser`, the
+  `style` prop, `dev`, `run --desktop`, `crypto`, and the modules of section 7
+  from `maemo:net` to `maemo:audio`. [API notes](../api.md) has what exists.
 
 maemo-react lets you write applications for Maemo 4.1 (Diablo) in React and
 TypeScript. The applications draw native GTK 2 and Hildon widgets. A small C
 host runs the JavaScript in QuickJS on the GLib main loop of the tablet.
 
-The library starts in the `maemo-react/` directory of n810-modern. It will
-move to its own repository later. Everything in `maemo-react/` must build and
-test without files from outside it, except `tools/env.sh` and the sysroot.
+The library started in the `maemo-react/` directory of n810-modern, and has had
+its own repository since 2026-10-07. It must build and test without files from
+outside it, except `tools/env.sh`, the sysroot, and the curl and OpenSSL of
+n810-modern.
 
 ## 1. Goals and non-goals
 

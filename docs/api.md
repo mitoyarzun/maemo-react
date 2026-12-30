@@ -56,7 +56,8 @@ The prelude gives `fetch`, `Headers`, `Request`, `Response`, `URL`,
 `URLSearchParams`, `TextEncoder`, `TextDecoder`, `AbortController`,
 `WebSocket` (`ws` and `wss`; `binaryType` is `'arraybuffer'` only) and
 `localStorage` (a JSON file in `/home/user/.maemo-react/<app-id>/`, mode
-0600, written during idle time). `packages/types/globals.d.ts` lists the exact
+0600, written during idle time), and the timers, `console` and event classes that
+go with them. `packages/types/globals.d.ts` lists the exact
 shape. TLS always checks the certificate against the n810-modern CA store.
 
 ## A secure connection to a computer at home

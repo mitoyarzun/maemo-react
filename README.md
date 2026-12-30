@@ -60,7 +60,7 @@ You need Node.js 22 and a checkout of this repository. The packages are not on
 npm.
 
 ```sh
-npm install
+npm ci
 npm run build:cli
 npx maemo-react create ../my-app --id my-app --name "My App"
 cd ../my-app && npm install
@@ -68,8 +68,9 @@ npm run deploy -- --host <tablet address>
 ```
 
 - Keep the checkout in its place. The new application has absolute paths to it.
-- The tablet needs the runtime, R&D mode, and an SSH server on port 2222, for
-  example `n810-modern-ssh` from [n810-modern](https://github.com/mitoyarzun/n810-modern).
+- The tablet needs the runtime, R&D mode, and an SSH server, for example
+  `n810-modern-ssh` from [n810-modern](https://github.com/mitoyarzun/n810-modern).
+  `deploy` uses port 2222. If the server is on port 22, add `--port 22`.
 - The application appears in the Extras menu.
 
 Examples: [hello](examples/hello) (fetch over HTTPS),

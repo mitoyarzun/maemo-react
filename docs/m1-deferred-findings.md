@@ -4,6 +4,9 @@ The reviews of M0 and M1 found these items and deferred them. They are small
 or theoretical. Fix an item when you work on the file that it names. The
 final whole-branch review gives each item a reason (the last column).
 
+This list is from 2026-10-06. Later work fixed some items, for example the weakly
+controlled `Entry`, and moved the lines that it names. Check the code first.
+
 ## From the task reviews
 
 | Task | Deferred minor | Verdict | Reason |

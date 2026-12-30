@@ -72,6 +72,7 @@ Extras menu.
 Desktop build and tests need only the image that `preview.sh` made:
 
 ```sh
+npm run build:test-bundles   # without it, the React tests are left out silently
 docker run --rm --init -v "$PWD:/repo" -w /repo maemo-react-dev \
   bash -c 'runtime/build.sh desktop && runtime/test/run.sh desktop'
 ```
