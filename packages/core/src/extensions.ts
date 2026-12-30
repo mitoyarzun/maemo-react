@@ -149,3 +149,11 @@ export const WINDOW_EXT: ElementExt = {
     if (fullscreen !== (prev?.fullscreen === true)) b.call(h, 'window.setFullscreen', fullscreen);
   },
 };
+
+export const SCROLLED_EXT: ElementExt = {
+  props: new Set(['dragScroll']),
+  update({ bridge }: ExtContext, inst: ExtInstance, prev: Props | null, next: Props) {
+    const on = next.dragScroll === true;
+    if (on !== (prev?.dragScroll === true)) bridge.call(inst.handle, 'scrolled.setDragScroll', on);
+  },
+};

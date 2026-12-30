@@ -7,7 +7,7 @@
 #include <gdk-pixbuf/gdk-pixbuf.h>
 #include "quickjs.h"
 
-#define MR_VERSION "0.11.2"
+#define MR_VERSION "0.12.0"
 #define MR_APPS_DIR "/opt/n810-modern/share/maemo-react/apps"
 
 #ifdef MR_HILDON
@@ -87,6 +87,13 @@ JSValue mr_image_set_data(JSContext *ctx, GObject *o, int argc, JSValueConst *ar
 typedef struct _GtkWindow GtkWindow;
 void mr_single_add_window(GtkWindow *window);
 gboolean mr_single_instance(const char *id);
+
+/* pan.c */
+typedef struct _GtkWidget GtkWidget;
+typedef union _GdkEvent GdkEvent;
+void mr_pan_set(GtkWidget *scrolled, gboolean on);
+void mr_pan_child(GtkWidget *scrolled, GtkWidget *child);
+void mr_pan_event(GdkEvent *ev);
 
 /* debug.c */
 JSModuleDef *mr_init_debug(JSContext *ctx, const char *name);

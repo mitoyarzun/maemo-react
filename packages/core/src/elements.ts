@@ -1,5 +1,5 @@
 import type { Bridge, Handle, Platform, WidgetTarget } from './bridge.js';
-import { COMBO_EXT, IMAGE_EXT, RANGE_EXT, WINDOW_EXT } from './extensions.js';
+import { COMBO_EXT, IMAGE_EXT, RANGE_EXT, SCROLLED_EXT, WINDOW_EXT } from './extensions.js';
 import { LIST_EXT } from './list.js';
 
 /** How an element takes children. 'button' takes text, or one widget such as a box with an image and a label. */
@@ -77,6 +77,7 @@ export const ELEMENTS: Record<string, ElementDef> = {
       b.set(h, 'hscrollbar-policy', 'automatic');
       b.set(h, 'vscrollbar-policy', 'automatic');
     },
+    ext: SCROLLED_EXT,
   },
   'gtk-menu': { gtype: 'GtkMenu', children: 'menu', windowMenu: true },
   'gtk-menu-item': { gtype: 'GtkMenuItem', children: 'single' },

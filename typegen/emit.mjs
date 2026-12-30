@@ -33,6 +33,7 @@ export const EXTRA_PROPS = {
   'gtk-vscale': 'RangeElementProps',
   'gtk-combo-box': 'ComboElementProps',
   'hildon-window': 'WindowElementProps',
+  'gtk-scrolled-window': 'ScrolledWindowElementProps',
 };
 
 /** The hand-written interfaces of the extension props. They go into intrinsics.d.ts as they are. */
@@ -67,6 +68,12 @@ export interface ListElementProps {
   onSelect?: (key: string | null, target: WidgetTarget) => void;
   /** The user tapped a toggle. value is the new value; the row keeps its old value until data changes. */
   onToggle?: (key: string, field: string, value: boolean, target: WidgetTarget) => void;
+}
+
+/** The props of <gtk-scrolled-window> that the renderer applies itself. */
+export interface ScrolledWindowElementProps {
+  /** Scroll up and down by dragging the content. A tap on a row or a button works as before. */
+  dragScroll?: boolean;
 }
 
 /** The props of <gtk-hscale> and <gtk-vscale> that the renderer applies itself. */

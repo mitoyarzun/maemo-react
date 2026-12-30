@@ -17,7 +17,7 @@ Import them from `@maemo-react/widgets`:
 | --- | --- |
 | `Window` | A top-level window, with one child and a `Menu` |
 | `Box` | A row or, with `vertical`, a column of children |
-| `ScrolledWindow` | Scroll bars around one child |
+| `ScrolledWindow` | Scroll bars around one child; `dragScroll` also scrolls it by dragging the content |
 | `Label` | Text |
 | `Image` | An image from a web address or from bytes |
 | `Button` | A push button with text or a widget inside |

@@ -74,6 +74,24 @@ describe('mount', () => {
     expect(t.ops).toContainEqual(['set', s, 'hscrollbar-policy', 'never']);
   });
 
+  test('dragScroll goes to the helper, only when it changes', () => {
+    const t = setup();
+    const root = t.renderer.createRoot();
+    const show = (dragScroll?: boolean) =>
+      root.render(
+        <hildon-window>
+          <gtk-scrolled-window dragScroll={dragScroll} />
+        </hildon-window>,
+      );
+    const calls = () => t.ops.filter((op) => op.includes('scrolled.setDragScroll')).map((op) => op.at(-1));
+    show();
+    expect(calls()).toEqual([]);
+    show(true);
+    show(true);
+    show(undefined);
+    expect(calls()).toEqual([true, false]);
+  });
+
   test('text from mixed children', () => {
     const t = setup();
     t.renderer.render(

@@ -52,6 +52,45 @@ static JSValue js_press_key(JSContext *ctx, JSValueConst this_val, int argc, JSV
     return JS_NewBool(ctx, handled);
 }
 
+/* pointer(widget, 'enter', 'press' or 'release', x, y): send a pointer event to a shown widget. */
+static JSValue js_pointer(JSContext *ctx, JSValueConst this_val, int argc, JSValueConst *argv)
+{
+    GObject *o = argc == 4 ? mr_arg_object(ctx, argv[0]) : NULL;
+    const char *type;
+    GdkWindow *win;
+    GdkEvent *ev;
+    double x, y;
+    int ox, oy;
+    if (!o)
+        return argc == 4 ? JS_EXCEPTION : JS_ThrowTypeError(ctx, "pointer: give the widget, 'enter', 'press' or 'release', x and y");
+    if (!GTK_IS_WIDGET(o) || !GTK_WIDGET_DRAWABLE(o))
+        return JS_ThrowTypeError(ctx, "pointer: expected a widget that is shown");
+    if (JS_ToFloat64(ctx, &x, argv[2]) || JS_ToFloat64(ctx, &y, argv[3]) || !(type = JS_ToCString(ctx, argv[1])))
+        return JS_EXCEPTION;
+    win = GTK_IS_BUTTON(o) ? GTK_BUTTON(o)->event_window
+        : GTK_IS_RANGE(o) ? GTK_RANGE(o)->event_window
+        : GTK_IS_TREE_VIEW(o) ? gtk_tree_view_get_bin_window(GTK_TREE_VIEW(o)) : GTK_WIDGET(o)->window;
+    gdk_window_get_origin(win, &ox, &oy);
+    if (!strcmp(type, "enter")) {
+        ev = gdk_event_new(GDK_ENTER_NOTIFY);
+        ev->crossing.window = g_object_ref(win);
+        ev->crossing.detail = GDK_NOTIFY_ANCESTOR;
+    } else {
+        ev = gdk_event_new(!strcmp(type, "press") ? GDK_BUTTON_PRESS : GDK_BUTTON_RELEASE);
+        ev->button.window = g_object_ref(win);
+        ev->button.button = 1;
+        ev->button.x = x;
+        ev->button.y = y;
+        ev->button.x_root = ox + x;
+        ev->button.y_root = oy + y;
+        ev->button.device = gdk_device_get_core_pointer();
+    }
+    JS_FreeCString(ctx, type);
+    mr_pan_event(ev);
+    gdk_event_free(ev);
+    return JS_UNDEFINED;
+}
+
 static JSValue js_gc(JSContext *ctx, JSValueConst this_val, int argc, JSValueConst *argv)
 {
     JS_RunGC(mr_rt);
@@ -89,6 +128,7 @@ static const JSCFunctionListEntry debug_funcs[] = {
     JS_CFUNC_DEF("flushPaint", 0, js_flush_paint),
     JS_CFUNC_DEF("gc", 0, js_gc),
     JS_CFUNC_DEF("pressKey", 3, js_press_key),
+    JS_CFUNC_DEF("pointer", 4, js_pointer),
     JS_CFUNC_DEF("cpu", 0, js_cpu),
 };
 

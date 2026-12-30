@@ -157,7 +157,7 @@ export function Story({ store, open, full, keys }: { store: Store; open: OpenSto
         </Button>
       </Box>
       {/* A new page has a new key, so it starts at its top. */}
-      <ScrolledWindow key={at} ref={scroller} hscrollbarPolicy="never" vscrollbarPolicy="always" expand fill>
+      <ScrolledWindow dragScroll key={at} ref={scroller} hscrollbarPolicy="never" vscrollbarPolicy="always" expand fill>
         <Box vertical spacing={8} onExposeEvent={n === STEP && shown.length > STEP ? drawMore : undefined}>
           {at === 0 ? (
             <Box vertical spacing={6} expand={false}>

@@ -11,7 +11,7 @@ you opened stay on the tablet, so they are also there without a network.
 | Left, Right | Right opens it | the page before, the next page |
 | Escape or Backspace | | back to the list |
 
-The full screen key works. A tap on the name above a comment hides the comment
+The full screen key works. Drag the list or the comments to scroll. A tap on the name above a comment hides the comment
 and its answers.
 
 - `src/api.ts` uses two public APIs, without a key. The
@@ -32,7 +32,7 @@ Y Combinator or Algolia.
 ## On a real N810
 
 Measured on 2026-12-30 with version 0.1.0 and runtime 0.11.2, over Wi-Fi and with
-simulated keys, in two or three runs:
+simulated keys, in two or three runs. The tablet ran a test kernel, not Nokia's:
 
 | | |
 |---|---|

@@ -86,6 +86,8 @@ export type ListProps<Row extends ListRow> = Pick<CommonProps, 'key' | 'ref' | '
   rowLines?: string;
   /** Default: true when a column has a title. */
   headersVisible?: boolean;
+  /** Scroll by dragging the rows. A tap still selects a row. */
+  dragScroll?: boolean;
   widthRequest?: number;
   heightRequest?: number;
 };
@@ -94,10 +96,10 @@ export type ListProps<Row extends ListRow> = Pick<CommonProps, 'key' | 'ref' | '
  * A list of rows in a GtkTreeView, inside a ScrolledWindow. It takes no
  * children: the rows come from data, and only the changed rows go to GTK.
  */
-export function List<Row extends ListRow>({ data, columns, onSelect, onToggle, headersVisible, expand, fill, padding, packType, visible, sensitive, ...rest }: ListProps<Row>) {
+export function List<Row extends ListRow>({ data, columns, onSelect, onToggle, headersVisible, expand, fill, padding, packType, visible, sensitive, dragScroll, ...rest }: ListProps<Row>) {
   const rowOf = (key: string | null) => (key === null ? null : (data.find((r) => r.key === key) ?? null));
   return (
-    <ScrolledWindow expand={expand} fill={fill} padding={padding} packType={packType} visible={visible} sensitive={sensitive}>
+    <ScrolledWindow expand={expand} fill={fill} padding={padding} packType={packType} visible={visible} sensitive={sensitive} dragScroll={dragScroll}>
       <gtk-tree-view
         {...rest}
         data={data}

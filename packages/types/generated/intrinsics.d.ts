@@ -57,6 +57,12 @@ export interface ListElementProps {
   onToggle?: (key: string, field: string, value: boolean, target: WidgetTarget) => void;
 }
 
+/** The props of <gtk-scrolled-window> that the renderer applies itself. */
+export interface ScrolledWindowElementProps {
+  /** Scroll up and down by dragging the content. A tap on a row or a button works as before. */
+  dragScroll?: boolean;
+}
+
 /** The props of <gtk-hscale> and <gtk-vscale> that the renderer applies itself. */
 export interface RangeElementProps {
   /** Default 0. */
@@ -552,7 +558,7 @@ export interface MaemoIntrinsicElements {
   'gtk-vscale': Omit<GtkVScaleProps, 'onChangeValue'> & RangeElementProps & { children?: never };
   'gtk-combo-box': Omit<GtkComboBoxProps, 'model'> & ComboElementProps & { children?: never };
   'gtk-tree-view': Omit<GtkTreeViewProps, 'model'> & ListElementProps & { children?: never };
-  'gtk-scrolled-window': GtkScrolledWindowProps & { children?: ReactNode };
+  'gtk-scrolled-window': GtkScrolledWindowProps & ScrolledWindowElementProps & { children?: ReactNode };
   'gtk-menu': GtkMenuProps & { children?: ReactNode };
   'gtk-menu-item': GtkMenuItemProps & { children?: ReactNode };
   'gtk-separator-menu-item': GtkSeparatorMenuItemProps & { children?: never };

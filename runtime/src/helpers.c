@@ -73,6 +73,15 @@ static JSValue h_scrolled_add(JSContext *ctx, GObject *o, int argc, JSValueConst
         gtk_container_add(GTK_CONTAINER(o), child);
     else
         gtk_scrolled_window_add_with_viewport(GTK_SCROLLED_WINDOW(o), child);
+    mr_pan_child(GTK_WIDGET(o), gtk_bin_get_child(GTK_BIN(o)));
+    return JS_UNDEFINED;
+}
+
+static JSValue h_scrolled_set_drag_scroll(JSContext *ctx, GObject *o, int argc, JSValueConst *argv)
+{
+    if (argc < 1 || !JS_IsBool(argv[0]))
+        return JS_ThrowTypeError(ctx, "scrolled.setDragScroll: expected a boolean");
+    mr_pan_set(GTK_WIDGET(o), JS_ToBool(ctx, argv[0]));
     return JS_UNDEFINED;
 }
 
@@ -754,6 +763,7 @@ static const struct {
     { "container.indexOf", gtk_container_get_type, h_container_index_of, FALSE },
     { "box.reorder", gtk_box_get_type, h_box_reorder, FALSE },
     { "scrolled.add", gtk_scrolled_window_get_type, h_scrolled_add, FALSE },
+    { "scrolled.setDragScroll", gtk_scrolled_window_get_type, h_scrolled_set_drag_scroll, FALSE },
     { "widget.removeFromParent", gtk_widget_get_type, h_remove_from_parent, FALSE },
     { "widget.show", gtk_widget_get_type, h_show, FALSE },
     { "widget.hide", gtk_widget_get_type, h_hide, FALSE },

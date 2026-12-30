@@ -77,7 +77,7 @@ const StoryList = memo(function StoryList({ stories, visible, onTop, full, onOpe
   });
 
   return (
-    <ScrolledWindow visible={visible} hscrollbarPolicy="never" vscrollbarPolicy="automatic" expand fill>
+    <ScrolledWindow dragScroll visible={visible} hscrollbarPolicy="never" vscrollbarPolicy="automatic" expand fill>
       <gtk-tree-view
         ref={tree}
         columns={COLUMNS}
